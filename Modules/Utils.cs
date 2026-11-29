@@ -4955,7 +4955,7 @@ public static class Utils
     /// <summary>
     /// Calculates whether the text color should be black or white based on the given background color.
     /// </summary>
-    /// <param name="background"></param>
+    /// <param name="background">The color of the background on which the text is displayed.</param>
     /// <returns>Color.black or Color.white, whichever has higher contrast compared to the background color.</returns>
     public static Color GetTextColor(Color32 background)
     {

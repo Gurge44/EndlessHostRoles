@@ -3298,6 +3298,7 @@ public static class Options
         
         new TextOptionItem(110040, "MenuTitle.AutoFactionMinMaxSettings", TabGroup.SystemSettings)
             .SetHeader(true)
+            .SetColor(Color.cyan)
             .SetGameMode(CustomGameMode.Standard);
 
         EnableAutoFactionMinMaxSettings = new BooleanOptionItem(id++, "EnableAutoFactionMinMaxSettings", false, TabGroup.SystemSettings)
@@ -3337,6 +3338,7 @@ public static class Options
         id = 69900;
 
         new TextOptionItem(110020, "MenuTitle.GMPoll", TabGroup.SystemSettings)
+            .SetColor(Color.green)
             .SetHeader(true);
         
         GMPollGameModesSettings = Main.CustomGameModeValues[..^1].ToDictionary(x => x, x => new BooleanOptionItem(id++, "GMPoll.Allow", true, TabGroup.SystemSettings)
@@ -3347,6 +3349,7 @@ public static class Options
         id = 69920;
 
         new TextOptionItem(110030, "MenuTitle.MPoll", TabGroup.SystemSettings)
+            .SetColor(Palette.Orange)
             .SetHeader(true);
 
         MPollMapsSettings = Main.MapNamesValues.ToDictionary(x => x, x => new BooleanOptionItem(id++, "MPoll.Allow", true, TabGroup.SystemSettings)
@@ -3359,6 +3362,7 @@ public static class Options
         bool first = true;
 
         new TextOptionItem(110000, "MenuTitle.CrewAdvancedGameEndChecking", TabGroup.SystemSettings)
+            .SetColor(Color.red)
             .SetHeader(true);
 
         foreach (RoleBase roleBase in Main.AllRoleClasses)
@@ -3381,6 +3385,7 @@ public static class Options
         id = 69000;
 
         new TextOptionItem(110010, "MenuTitle.AutoGMRotation", TabGroup.SystemSettings)
+            .SetColor(Color.magenta)
             .SetHeader(true);
 
         EnableAutoGMRotation = new BooleanOptionItem(id++, "EnableAutoGMRotation", false, TabGroup.SystemSettings)

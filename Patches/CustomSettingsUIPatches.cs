@@ -210,6 +210,7 @@ internal static class CustomSettingsUIPatches
     internal static class GameOptionsMenuPatches
     {
         private static readonly Dictionary<string, List<OptionItem>> Sections = [];
+        private static readonly Dictionary<string, Color> SectionColors = [];
         private static readonly HashSet<string> DirtySections = [];
 
         public static void InitializeSections()
@@ -239,6 +240,7 @@ internal static class CustomSettingsUIPatches
                 if (tab == EHR.TabGroup.OtherRoles) continue;
                 bool gameSettings = tab == EHR.TabGroup.GameSettings;
                 string section = null;
+                Color color = new();
                 bool any = false;
 
                 foreach (OptionItem optionItem in options)
@@ -249,13 +251,18 @@ internal static class CustomSettingsUIPatches
                     {
                         if (!any && !string.IsNullOrEmpty(section)) Sections.Remove(section);
                         section = $"MODDED_{textOptionItem.GetName(true).Trim('★', ' ').ToUpper()}";
+                        color = textOptionItem.NameColor;
                         any = false;
                         continue;
                     }
 
                     if (string.IsNullOrEmpty(section))
+                    {
                         section = $"MODDED_{Translator.GetString(gameSettings ? "GameModeSettings" : $"TabGroup.{tab}").ToUpper()}";
+                        color = tab.GetTabColor().ShadeColor(-0.25f);
+                    }
 
+                    SectionColors.TryAdd(section, color);
                     Sections.TryAdd(section, []);
                     Sections[section].Add(optionItem);
                     any = true;
@@ -459,6 +466,14 @@ internal static class CustomSettingsUIPatches
                     section.PlusBtn = null;
 
                     int currentIndex = index;
+                    Color color = SectionColors[sectionTitle];
+                    Color textColor = Utils.GetTextColor(color);
+                    bool darken = textColor == Color.black;
+                    section.MinusBtn.buttonSprite.color = color;
+                    section.MinusBtn.OnMouseOver = new();
+                    section.MinusBtn.OnMouseOver.AddListener(() => section.MinusBtn.buttonSprite.color = color.ShadeColor(darken ? 0.25f : -0.25f));
+                    section.MinusBtn.OnMouseOut = new();
+                    section.MinusBtn.OnMouseOut.AddListener(() => section.MinusBtn.buttonSprite.color = color);
                     section.MinusBtn.OnClick = new();
                     section.MinusBtn.OnClick.AddListener(() => GameSettingMenu.Instance.ChangeTab(10 + currentIndex, false));
                     section.MinusBtn.transform.localPosition += new Vector3(1.3f, 0f, 0f);
@@ -467,11 +482,13 @@ internal static class CustomSettingsUIPatches
                     var text = section.MinusBtn.GetComponentInChildren<TextMeshPro>();
                     text.DestroyTranslator();
                     text.text = "➡";
+                    text.color = textColor;
                     section.TitleText.DestroyTranslator();
                     section.TitleText.GetComponent<RectTransform>().sizeDelta = new(5.7f, 0.37f);
                     section.TitleText.alignment = TextAlignmentOptions.MidlineLeft;
                     section.TitleText.fontStyle = FontStyles.Bold;
                     section.TitleText.outlineWidth = 0.17f;
+                    section.TitleText.color = color;
                     section.LabelBackground.enabled = false;
                     section.gameObject.SetActive(true);
 
@@ -1493,9 +1510,9 @@ internal static class CustomSettingsUIPatches
                     try
                     {
                         var button = gameObject.GetComponent<PassiveButton>();
-                        button.OnClick.RemoveAllListeners();
-                        button.OnMouseOver.RemoveAllListeners();
-                        button.OnMouseOut.RemoveAllListeners();
+                        button.OnClick = new();
+                        button.OnMouseOver = new();
+                        button.OnMouseOut = new();
                         Object.Destroy(gameObject);
                     }
                     catch { }
@@ -1509,9 +1526,9 @@ internal static class CustomSettingsUIPatches
             {
                 GameObject gameObject = GamePresetsTabPatches.NDIntegrationButton;
                 var button = gameObject.GetComponent<PassiveButton>();
-                button.OnClick.RemoveAllListeners();
-                button.OnMouseOver.RemoveAllListeners();
-                button.OnMouseOut.RemoveAllListeners();
+                button.OnClick = new();
+                button.OnMouseOver = new();
+                button.OnMouseOut = new();
                 Object.Destroy(gameObject);
             }
             catch { }
@@ -1525,7 +1542,9 @@ internal static class CustomSettingsUIPatches
                     try
                     {
                         var button = gameObject.GetComponent<PassiveButton>();
-                        button.OnClick.RemoveAllListeners();
+                        button.OnClick = new();
+                        button.OnMouseOver = new();
+                        button.OnMouseOut = new();
                         Object.Destroy(gameObject);
                     }
                     catch { }
@@ -1546,7 +1565,11 @@ internal static class CustomSettingsUIPatches
                             OptionBehaviour optionBehaviour = gameOptionsMenu.Children[index];
                     
                             foreach (PassiveButton button in optionBehaviour.GetComponentsInChildren<PassiveButton>(true))
-                                button.OnClick.RemoveAllListeners();
+                            {
+                                button.OnClick = new();
+                                button.OnMouseOver = new();
+                                button.OnMouseOut = new();
+                            }
 
                             optionBehaviour.OnValueChanged = null;
                             optionBehaviour.SetClickMask(null);
@@ -1572,8 +1595,12 @@ internal static class CustomSettingsUIPatches
                     try
                     {
                         foreach (PassiveButton button in optionBehaviour.GetComponentsInChildren<PassiveButton>(true))
-                            button.OnClick.RemoveAllListeners();
-                    
+                        {
+                            button.OnClick = new();
+                            button.OnMouseOver = new();
+                            button.OnMouseOut = new();
+                        }
+
                         optionBehaviour.OnValueChanged = null;
                         optionBehaviour.SetClickMask(null);
                     
