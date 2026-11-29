@@ -578,7 +578,7 @@ internal static class CustomHnS
         }
 
         // If time is up or there are no impostors in the game, the game is over and crewmates win
-        if (TimeLeft <= 0 || PlayerRoles.Values.All(x => x.Interface.Team != Team.Impostor))
+        if (TimeLeft <= 0 || PlayerRoles.Where(x => Main.PlayerStates.TryGetValue(x.Key, out PlayerState state) && !state.IsDead).All(x => x.Value.Interface.Team != Team.Impostor))
         {
             reason = TimeLeft <= 0 ? GameOverReason.HideAndSeek_CrewmatesByTimer : GameOverReason.ImpostorDisconnect;
             SetWinners(CustomWinner.Hider, Team.Crewmate);
