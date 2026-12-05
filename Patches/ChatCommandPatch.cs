@@ -2452,11 +2452,11 @@ internal static class ChatCommands
         if (Main.DiedThisRound.Contains(player.PlayerId) && Utils.IsRevivingRoleAlive()) return;
 
         PlayerControl target = args.Length < 2 || !byte.TryParse(args[1], out byte targetId) ? player : targetId.GetPlayer();
-        if (target == null) return;
+        if (!target || (target.PlayerId != player.PlayerId && !Options.GhostCanSeeDeathReason.GetBool())) return;
 
         PlayerControl killer = target.GetRealKiller();
 
-        if (killer == null)
+        if (!killer)
         {
             Utils.SendMessage("\n", player.PlayerId, string.Format(GetString("DeathCommandFail"), GetString($"DeathReason.{Main.PlayerStates[target.PlayerId].deathReason}")), importance: MessageImportance.Low);
             return;
