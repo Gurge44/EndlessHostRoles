@@ -181,9 +181,9 @@ public class Summoner : CovenBase
         SummonedPlayerTimer?.Dispose();
         SummonedPlayerTimer = null;
         Main.PlayerStates[SummonedPlayerId].SetDead();
-        SummonedPlayerId = byte.MaxValue;
         Utils.SendRPC(CustomRPC.SyncRoleData, SummonerId, 2);
         PlayerControl summoned = SummonedPlayerId.GetPlayer();
+        SummonedPlayerId = byte.MaxValue;
         if (!summoned || !summoned.IsAlive()) return;
         summoned.RpcExileV2();
         summoned.RpcSetCustomRole(SummonedPlayerRole);
