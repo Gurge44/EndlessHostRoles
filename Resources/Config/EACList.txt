@@ -131,6 +131,8 @@ stoneredox#2794 | 763ef0db5 |  | slurs in game |
 loanlyric#0220 | f6b3f13ad |  | slurs in game | 
 eagertest#0674 | 076364d50 | Wissal | n word in game | 
 sloepocket#8428 | fadd94242 |  | slurs in game | 
+beefynosh#1469 | a362c3c54 | LoapZ | Cheater | 
+
 
 
 
@@ -262,6 +264,8 @@ tiaragold#0846 | edf2bc4e8 | cyan | Racist | n word in game
 weberright#3756 | 2779bfdfe | Told you I | Racist | Slurs in a streamer's game
 rungsame#0840 | dd214aabe | RAJAfkSHA | Racist | Spamming n slurs non stop
 smallchoir#4465 | 249131bd0 | Racist | Toxic | Vulgar comments in Streamer's lobbies
+floorbest#0499 | e8f568b6e | Foodaholic | Racist | Used /rn to n word
+
 
 
 
