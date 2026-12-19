@@ -14,7 +14,7 @@ public class LastImpostor : IAddon
 
     public void SetupCustomOption()
     {
-        Options.SetupSingleRoleOptions(Id, TabGroup.Addons, CustomRoles.LastImpostor, zeroOne: true);
+        Options.SetupAdtRoleOptions(Id, CustomRoles.LastImpostor, canSetNum: true, canSetChance: false);
 
         Reduction = new FloatOptionItem(Id + 15, "ArroganceReduceKillCooldown", new(5f, 95f, 5f), 20f, TabGroup.Addons)
             .SetParent(Options.CustomRoleSpawnChances[CustomRoles.LastImpostor])

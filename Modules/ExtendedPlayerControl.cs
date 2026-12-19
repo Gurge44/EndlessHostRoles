@@ -1784,7 +1784,9 @@ internal static class ExtendedPlayerControl
 
         public float GetKillDistance()
         {
-            return player.Is(CustomRoles.Reach) ? 2.5f : player.Is(CustomRoles.Constricted) ? 1f : GameManager.Instance.LogicOptions.GetKillDistance();
+            float killDistance = player.Is(CustomRoles.Reach) ? 2.5f : player.Is(CustomRoles.Constricted) ? 1f : GameManager.Instance.LogicOptions.GetKillDistance();
+            if (!player.AmOwner) killDistance += 0.5f; // account for desync
+            return killDistance;
         }
 
         public bool IsShifted()

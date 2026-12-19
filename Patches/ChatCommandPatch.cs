@@ -243,6 +243,7 @@ internal static class ChatCommands
             new("Exo", "", Command.UsageLevels.Everyone, Command.UsageTimes.InMeeting, ExoCommand, true, true),
             new("Reroll", "", Command.UsageLevels.Everyone, Command.UsageTimes.InMeeting, RerollCommand, true, true),
             new("Pet", "", Command.UsageLevels.Everyone, Command.UsageTimes.InGame, PetCommand, true, false),
+            new("TempBan", "{id} {duration} [reason]", Command.UsageLevels.HostOrModerator, Command.UsageTimes.Always, TempBanCommand, true, false, [GetString("CommandArgs.TempBan.Id"), GetString("CommandArgs.TempBan.Duration"), GetString("CommandArgs.TempBan.Reason")]),
             
             new("ConfirmAuth", "{uuid}", Command.UsageLevels.Everyone, Command.UsageTimes.Always, ConfirmAuthCommand, true, false, [GetString("CommandArgs.ConfirmAuth.UUID")]),
 
@@ -537,14 +538,107 @@ internal static class ChatCommands
 
     // ---------------------------------------------------------------------------------------------------------------------------------------------
 
+    private static void TempBanCommand(PlayerControl player, string text, string[] args)
+    {
+        if (!Options.ApplyModeratorList.GetBool() && !player.IsHost())
+        {
+            Utils.SendMessage(GetString("KickCommandDisabled"), player.PlayerId, importance: MessageImportance.Low);
+            return;
+        }
+
+        if (!IsPlayerModerator(player.FriendCode) && !player.IsHost())
+        {
+            Utils.SendMessage(GetString("KickCommandNoAccess"), player.PlayerId, importance: MessageImportance.Low);
+            return;
+        }
+
+        if (args.Length < 2 || !byte.TryParse(args[1], out byte kickPlayerId))
+        {
+            Utils.SendMessage(GetString("KickCommandInvalidID"), player.PlayerId, importance: MessageImportance.Low);
+            return;
+        }
+
+        if (kickPlayerId.IsHost())
+        {
+            Utils.SendMessage(GetString("KickCommandKickHost"), player.PlayerId, importance: MessageImportance.Low);
+            return;
+        }
+
+        PlayerControl kickedPlayer = Utils.GetPlayerById(kickPlayerId);
+
+        if (!kickedPlayer)
+        {
+            Utils.SendMessage(GetString("KickCommandInvalidID"), player.PlayerId, importance: MessageImportance.Low);
+            return;
+        }
+
+        if (IsPlayerModerator(kickedPlayer.FriendCode) && !player.IsHost())
+        {
+            Utils.SendMessage(GetString("KickCommandKickMod"), player.PlayerId, importance: MessageImportance.Low);
+            return;
+        }
+
+        if (args.Length < 3)
+        {
+            BanKickCommand(player, text, args);
+            return;
+        }
+
+        long totalSeconds = 0;
+        string tempNumber = string.Empty;
+
+        foreach (char c in args[2])
+        {
+            if (char.IsDigit(c))
+            {
+                tempNumber += c;
+                continue;
+            }
+            
+            if (string.IsNullOrEmpty(tempNumber))
+                continue;
+
+            int multiplier = c switch
+            {
+                'y' => 31536000, // year
+                'o' => 2628000, // month
+                'w' => 604800, // week
+                'd' => 86400, // day
+                'h' => 3600, // hour
+                'm' => 60, // minute
+                's' => 1, // second
+                _ => 0
+            };
+
+            totalSeconds += int.Parse(tempNumber) * multiplier;
+            tempNumber = string.Empty;
+
+            if (totalSeconds < 0) // overflow
+            {
+                totalSeconds = long.MaxValue;
+                break;
+            }
+        }
+        
+        BanManager.AddBanPlayer(kickedPlayer.GetClient(), totalSeconds);
+        
+        BanKickCommand(player, text, args);
+    }
+    
     private static void PetCommand(PlayerControl player, string text, string[] args)
     {
         if (GameStates.IsMeeting || ExileController.Instance || ReportDeadBodyPatch.MeetingStarted || GameStates.IsEnded || !player.IsAlive() || Main.Invisible.Contains(player.PlayerId) || !Options.UsePets.GetBool()) return;
         
         string petId = PetsHelper.GetPetId();
-        PetsHelper.SetPet(player, petId);
-        player.Data.DefaultOutfit.PetSequenceId += 10;
-        player.RpcSetPet(petId);
+
+        try { PetsHelper.SetPet(player, petId); } catch { }
+
+        try
+        {
+            player.Data.DefaultOutfit.PetSequenceId += 10;
+            player.RpcSetPet(petId);
+        }
+        catch { }
     }
     
     public static void ExoCommand(PlayerControl player, string text, string[] args)
@@ -2295,7 +2389,7 @@ internal static class ChatCommands
 
         PlayerControl kickedPlayer = Utils.GetPlayerById(kickPlayerId);
 
-        if (kickedPlayer == null)
+        if (!kickedPlayer)
         {
             Utils.SendMessage(GetString("KickCommandInvalidID"), player.PlayerId, importance: MessageImportance.Low);
             return;
@@ -3354,7 +3448,7 @@ internal static class ChatCommands
 
     // -------------------------------------------------------------------------------------------------------------------------
 
-    public static bool CheckMute(byte id)
+    public static bool CheckMute(byte id, bool sendMessage = true)
     {
         if (!MutedPlayers.TryGetValue(id, out (long MuteTimeStamp, int Duration, long LastMessageTimeStamp) mute)) return false;
 
@@ -3367,7 +3461,7 @@ internal static class ChatCommands
             return false;
         }
 
-        if (now - mute.LastMessageTimeStamp < 5) return true;
+        if (!sendMessage || now - mute.LastMessageTimeStamp < 5) return true;
         mute.LastMessageTimeStamp = now;
         MutedPlayers[id] = mute;
         Utils.SendMessage("\n", id, string.Format(GetString("MuteMessage"), timeLeft));

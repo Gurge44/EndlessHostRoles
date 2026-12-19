@@ -2011,7 +2011,7 @@ internal static class CustomRolesHelper
             CustomRoles.Antidote when pc.Is(CustomRoles.Diseased) => false,
             CustomRoles.Flash or CustomRoles.Giant when pc.GetCustomRole() is CustomRoles.Swooper or CustomRoles.Wraith or CustomRoles.Chameleon or CustomRoles.Alchemist or CustomRoles.Ankylosaurus or CustomRoles.Swiftclaw => false,
             CustomRoles.Bait when pc.Is(CustomRoles.Disregarded) => false,
-            CustomRoles.Busy when !pc.GetTaskState().HasTasks => false,
+            CustomRoles.Busy when pc.GetRoleTypes() is not (RoleTypes.Crewmate or RoleTypes.Detective or RoleTypes.Engineer or RoleTypes.Judge or RoleTypes.Noisemaker or RoleTypes.Scientist or RoleTypes.Tracker) => false,
             CustomRoles.Truant when pc.Is(CustomRoles.SoulHunter) => false,
             CustomRoles.Nimble when !pc.IsCrewmate() => false,
             CustomRoles.Physicist when !pc.IsCrewmate() || pc.GetCustomRole().IsDesyncRole() || pc.Is(CustomRoles.Survivor) || pc.Is(CustomRoles.TimeMaster) && !TimeMaster.TimeMasterCanUseVitals.GetBool() => false,

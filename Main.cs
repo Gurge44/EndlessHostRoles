@@ -86,6 +86,7 @@ public class Main : BaseUnityPlugin
 #endif
 
     //public static ManualLogSource Logger;
+    public static bool HasPerfectComms;
     public static bool HasArgumentException;
     public static string CredentialsText;
 
@@ -415,7 +416,8 @@ public class Main : BaseUnityPlugin
         UIScaleFactor = Config.Bind("Client Options", "UIScaleFactor", 1f);
 
 #if IL2CPP
-        if (IL2CPPChainloader.Instance.Plugins.ContainsKey("com.edgetel.perfectcomms")) PerfectCommsVoiceIntegration.Register();
+        HasPerfectComms = IL2CPPChainloader.Instance.Plugins.ContainsKey("com.edgetel.perfectcomms");
+        if (HasPerfectComms) PerfectCommsVoiceIntegration.Register();
         ClassInjector.RegisterTypeInIl2Cpp<ErrorText>();
         ClassInjector.RegisterTypeInIl2Cpp<MeetingHudPagingBehaviour>();
         ClassInjector.RegisterTypeInIl2Cpp<ShapeShifterPagingBehaviour>();

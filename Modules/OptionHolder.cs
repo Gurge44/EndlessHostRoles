@@ -679,11 +679,13 @@ public static class Options
     public static OptionItem CanGuessAddons;
     public static OptionItem ImpCanGuessImp;
     public static OptionItem CrewCanGuessCrew;
+    public static OptionItem CovenCanGuessCoven;
 
     public static OptionItem ChatDuringGame;
     public static OptionItem EveryoneCanVent;
     public static OptionItem OverrideOtherCrewBasedRoles;
     public static OptionItem WhackAMole;
+    public static OptionItem GainAbilityUseForSabotageFix;
 
     public static OptionItem SpawnAdditionalRenegadeOnImpsDead;
     public static OptionItem SpawnAdditionalRenegadeWhenNKAlive;
@@ -2639,6 +2641,11 @@ public static class Options
         WhackAMole = new BooleanOptionItem(23856, "WhackAMole", false, TabGroup.TaskSettings)
             .SetGameMode(CustomGameMode.Standard)
             .SetParent(EveryoneCanVent);
+        
+        GainAbilityUseForSabotageFix = new BooleanOptionItem(23862, "GainAbilityUseForSabotageFix", false, TabGroup.TaskSettings)
+            .SetGameMode(CustomGameMode.Standard)
+            .SetColor(Color.cyan)
+            .SetHeader(true);
 
         SpawnAdditionalRenegadeOnImpsDead = new BooleanOptionItem(23857, "SpawnAdditionalRenegadeOnImpsDead", false, TabGroup.TaskSettings)
             .SetGameMode(CustomGameMode.Standard)
@@ -2964,6 +2971,9 @@ public static class Options
             .SetParent(GuesserMode);
 
         ImpCanGuessImp = new BooleanOptionItem(19716, "ImpCanGuessImp", true, TabGroup.TaskSettings)
+            .SetParent(GuesserMode);
+
+        CovenCanGuessCoven = new BooleanOptionItem(19716, "CovenCanGuessCoven", true, TabGroup.TaskSettings)
             .SetParent(GuesserMode);
 
         GuesserMaxKillsPerMeeting = new IntegerOptionItem(19720, "GuesserMaxKillsPerMeeting", new(1, 15, 1), 15, TabGroup.TaskSettings)

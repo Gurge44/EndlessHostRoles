@@ -1,7 +1,4 @@
 using AmongUs.GameOptions;
-#if IL2CPP
-using BepInEx.Unity.IL2CPP;
-#endif
 using EHR.Modules;
 using HarmonyLib;
 
@@ -41,7 +38,7 @@ internal static class SwitchGameModePatch
         Main.Instance.Harmony.UnpatchSelf();
 #if IL2CPP
         Main.Instance.Unload();
-        if (IL2CPPChainloader.Instance.Plugins.ContainsKey("com.edgetel.perfectcomms")) PerfectCommsVoiceIntegration.Unregister();
+        if (Main.HasPerfectComms) PerfectCommsVoiceIntegration.Unregister();
 #else
         Object.Destroy(Main.Instance.gameObject);
 #endif

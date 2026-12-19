@@ -79,7 +79,8 @@ public static class Deathrace
         [MapNames.MiraHQ] = SystemTypes.Launchpad,
         [MapNames.Polus] = SystemTypes.Dropship,
         [MapNames.Airship] = SystemTypes.MainHall,
-        [MapNames.Fungle] = SystemTypes.Outside
+        [MapNames.Fungle] = SystemTypes.Outside,
+        [(MapNames)6] = (SystemTypes)SubmergedCompatibility.SubmergedSystemTypes.UpperCentral
     };
 
     public class PlayerData
@@ -539,7 +540,7 @@ public static class Deathrace
                 
                 if (data.Player.inMovingPlat) continue;
 
-                if (SpawnedPowerUps.FindFirst(x => FastVector2.DistanceWithinRange(data.Player.Pos(), x.Position, PowerUpPickupRange), out var powerUp))
+                if (SpawnedPowerUps.FindFirst(x => x.DoneSpawning && FastVector2.DistanceWithinRange(data.Player.Pos(), x.Position, PowerUpPickupRange), out var powerUp))
                 {
                     RPC.PlaySoundRPC(id, Sounds.TaskUpdateSound);
                     data.PowerUps.Add(powerUp.PowerUp);

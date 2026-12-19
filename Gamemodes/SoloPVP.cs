@@ -233,7 +233,7 @@ internal static class SoloPVP
         LastHurt[target.PlayerId] = Utils.TimeStamp;
 
         float kcd = SoloPVP_ATKCooldown.GetFloat();
-        if (killer.AmOwner) kcd += Utils.CalculatePingDelay() * 2f;
+        if (killer.AmOwner) kcd += Utils.CalculatePingDelay();
         killer.SetKillCooldownNonSync(kcd, target);
 
         RPC.PlaySoundRPC(killer.PlayerId, Sounds.KillSound);

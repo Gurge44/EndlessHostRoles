@@ -125,7 +125,8 @@ public static class GuessManager
                     return true;
                 }
                 
-                if (pc.IsCrewmate() && role.IsCrewmate() && !Options.CrewCanGuessCrew.GetBool() ||
+                if (pc.Is(CustomRoleTypes.Coven) && role.IsCoven() && !Options.CovenCanGuessCoven.GetBool() ||
+                    pc.IsCrewmate() && role.IsCrewmate() && !Options.CrewCanGuessCrew.GetBool() ||
                     pc.IsImpostor() && role.IsImpostor() && !Options.ImpCanGuessImp.GetBool())
                 {
                     ShowMessage("GuessTeamMate");
@@ -319,7 +320,7 @@ public static class GuessManager
                         case CustomRoles.Ankylosaurus:
                             ShowMessage("GuessAnkylosaurus");
                             return true;
-                        case CustomRoles.Evader:
+                        case CustomRoles.Evader when !Evader.CanBeGuessed.GetBool():
                         case CustomRoles.Tree:
                         case CustomRoles.Car:
                         case CustomRoles.DonutDelivery when DonutDelivery.IsUnguessable(pc, target):

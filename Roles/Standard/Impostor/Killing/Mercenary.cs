@@ -56,7 +56,7 @@ public class Mercenary : RoleBase
             Timer = null;
             
             var player = MercenaryId.GetPlayer();
-            if (player == null || !player.IsAlive()) return;
+            if (!player || !player.IsAlive()) return;
 
             player.Suicide();
 
@@ -68,7 +68,7 @@ public class Mercenary : RoleBase
 
             var player = MercenaryId.GetPlayer();
 
-            if (player == null || !player.IsAlive())
+            if (!player || !player.IsAlive())
             {
                 Timer.Dispose();
                 Timer = null;
@@ -91,10 +91,9 @@ public class Mercenary : RoleBase
         Main.AllPlayerKillCooldown[id] = KillCooldown.GetFloat();
     }
 
-    public override bool OnCheckMurder(PlayerControl killer, PlayerControl target)
+    public override void OnMurder(PlayerControl killer, PlayerControl target)
     {
         StartNewTimer();
-        return true;
     }
 
     public override void AfterMeetingTasks()

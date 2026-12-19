@@ -25,6 +25,7 @@ namespace EHR
         protected virtual bool ConstantlyChangesPosition => false;
         
         protected int Id;
+        public bool DoneSpawning;
         public PlayerControl playerControl;
         public Vector2 Position;
         private string Sprite;
@@ -484,6 +485,8 @@ namespace EHR
                         sender.SendMessage();
                     }).Wait();
                 }
+
+                DoneSpawning = true;
             }
         }
         

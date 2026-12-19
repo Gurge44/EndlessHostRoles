@@ -818,19 +818,15 @@ public static class Utils
 
     public static bool IsRevivingRoleAlive()
     {
-        var alive = Main.CachedAlivePlayerControls();
-        for (int i = 0; i < alive.Count; i++)
-        {
-            var role = alive[i].GetCustomRole();
-            if (role is CustomRoles.Altruist or CustomRoles.Occultist or CustomRoles.TimeMaster)
-                return true;
-        }
-
         foreach (var state in Main.PlayerStates.Values)
         {
             if (state.Role is Altruist { ReviveTimer: not null })
                 return true;
+            
+            if (!state.IsDead && state.MainRole is CustomRoles.Altruist or CustomRoles.Occultist or CustomRoles.TimeMaster)
+                return true;
         }
+        
         return false;
     }
 

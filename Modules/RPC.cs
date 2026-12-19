@@ -182,7 +182,9 @@ public enum CustomRPC
     TMGSync,
     BedWarsSync,
     DeathraceSync,
-    DoomTagSync
+    DoomTagSync,
+    
+    PerfectCommsSync
 
     // The total number of RPCs must not exceed 255
     // Because HandleRpc accepts Rpc in byte (max 255) system, and it will be impossible to use int
@@ -1401,6 +1403,14 @@ internal static class RPCHandlerPatch
                 case CustomRPC.CTA:
                 {
                     CustomTeamManager.ReceiveRPC(reader);
+                    break;
+                }
+                case CustomRPC.PerfectCommsSync:
+                {
+#if IL2CPP
+                    if (!Main.HasPerfectComms) break;
+                    PerfectCommsVoiceIntegration.MuteStates[reader.ReadByte()] = (reader.ReadBoolean(), reader.ReadString());
+#endif
                     break;
                 }
             }

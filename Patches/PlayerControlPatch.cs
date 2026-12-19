@@ -1624,6 +1624,11 @@ internal static class FixedUpdatePatch
                 if (DeadBufferTime[id] > 0) return;
                 DeadBufferTime[id] = buffer;
             }
+
+#if IL2CPP
+            if (!lowLoad && AmongUsClient.Instance.AmHost && Main.HasPerfectComms)
+                PerfectCommsVoiceIntegration.CheckMuteStateChange(__instance);
+#endif
         }
         catch (Exception e) { ThrowException(e); }
 

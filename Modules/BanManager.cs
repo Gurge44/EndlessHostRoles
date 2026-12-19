@@ -130,7 +130,7 @@ public static class BanManager
         return string.Concat(sha256Hash[..5], sha256Hash[^4..]);
     }
 
-    public static void AddBanPlayer(ClientData player)
+    public static void AddBanPlayer(ClientData player, long durationSeconds = long.MaxValue)
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
 
@@ -141,7 +141,7 @@ public static class BanManager
         {
             if (!string.IsNullOrWhiteSpace(hashedPuid))
             {
-                File.AppendAllText(BanListPath, $"{friendCode},{hashedPuid},{player.PlayerName.RemoveHtmlTags()}\n");
+                File.AppendAllText(BanListPath, $"{friendCode},{hashedPuid},{player.PlayerName.RemoveHtmlTags()}<{durationSeconds};{Utils.TimeStamp}\n");
                 Logger.SendInGame(string.Format(GetString("Message.AddedPlayerToBanList"), player.PlayerName), Color.yellow);
             }
             else
@@ -259,6 +259,8 @@ public static class BanManager
                 return false;
         }
 
+        long now = Utils.TimeStamp;
+
         try
         {
             if (!Directory.Exists($"{Main.DataPath}/EHR_DATA")) Directory.CreateDirectory($"{Main.DataPath}/EHR_DATA");
@@ -273,7 +275,20 @@ public static class BanManager
                 if (!onlyCheckPuid)
                 {
                     if (line.Contains(code))
+                    {
+                        if (line.Contains('<')) // has duration data
+                        {
+                            string[] data = line.Split('<')[^1].Split(';');
+
+                            if (long.TryParse(data[0], out long duration) && long.TryParse(data[^1], out long startTime))
+                            {
+                                if (startTime + duration < now)
+                                    continue;
+                            }
+                        }
+                        
                         return true;
+                    }
                 }
 
                 if (line.Contains(hashedpuid)) return true;
@@ -288,18 +303,12 @@ public static class BanManager
     {
         code = code.Replace(':', '#');
 
-        var onlyCheckPuid = false;
+        if (string.IsNullOrWhiteSpace(hashedPuid)) return false;
+        
+        if (string.IsNullOrWhiteSpace(code))
+            return EACList.Exists(x => x.Contains(hashedPuid));
 
-        switch (code)
-        {
-            case "" when hashedPuid == "":
-                onlyCheckPuid = true;
-                break;
-            case "":
-                return false;
-        }
-
-        return EACList.Any(x => x.Contains(code) && !onlyCheckPuid) || EACList.Any(x => x.Contains(hashedPuid) && hashedPuid != "");
+        return EACList.Exists(x => x.Contains(code) || x.Contains(hashedPuid));
     }
 }
 

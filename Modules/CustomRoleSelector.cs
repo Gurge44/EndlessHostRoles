@@ -475,7 +475,7 @@ internal static class CustomRoleSelector
 
             var list = rolesInner[type];
 
-            // 1️⃣ Assign ALWAYS roles first (SpawnChance == 100)
+            // Assign ALWAYS roles first (SpawnChance == 100)
             for (int i = 0; i < list.Count && readyCategoryCount < targetCount; i++)
             {
                 var info = list[i];
@@ -492,7 +492,7 @@ internal static class CustomRoleSelector
                 }
             }
 
-            // 2️⃣ Assign weighted roles
+            // Assign weighted roles
             while (readyCategoryCount < targetCount && readyRoleNumInner < playerCountInner)
             {
                 // Build current valid pool

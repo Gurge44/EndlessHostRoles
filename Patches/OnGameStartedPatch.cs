@@ -1060,11 +1060,22 @@ internal static class StartGameHostPatch
         LoadingBarManager loadingBarManager = LoadingBarManager.Instance;
         yield return loadingBarManager.WaitAndSmoothlyUpdate(90f, 95f, 1f, loadingText);
 
+        List<int> kick = null;
+
         foreach (PlayerControl pc in PlayerControl.AllPlayerControls)
         {
             if (!pc.Data)
-                while (!pc.Data)
-                    yield return null;
+            {
+                for (float timeout = 3f; timeout > 0f && !pc.Data; timeout -= Time.fixedDeltaTime)
+                    yield return new WaitForFixedUpdate();
+
+                if (!pc.Data)
+                {
+                    kick ??= [];
+                    kick.Add(pc.OwnerId);
+                    continue;
+                }
+            }
 
             pc.Data.Disconnected = true;
 
@@ -1072,6 +1083,8 @@ internal static class StartGameHostPatch
             yield return qa.Wait();
             if (qa.Dropped) yield break;
         }
+
+        kick?.ForEach(x => AmongUsClient.Instance.KickPlayer(x, false));
 
         Logger.Info("Successfully set everyone's data as Disconnected", "StartGameHost");
 
