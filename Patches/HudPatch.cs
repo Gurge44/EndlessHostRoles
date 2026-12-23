@@ -184,7 +184,7 @@ internal static class HudManagerPatch
                 __instance.ImpostorVentButton?.Hide();
                 __instance.SabotageButton?.Hide();
             }
-            else if (Options.CurrentGameMode != CustomGameMode.Standard) __instance.ReportButton?.Hide();
+            else if (Options.CurrentGameMode is not (CustomGameMode.Standard or CustomGameMode.SimonSays)) __instance.ReportButton?.Hide();
 
             // The following will not be executed unless the game is in progress
             if (!AmongUsClient.Instance.IsGameStarted) return;
@@ -410,7 +410,7 @@ internal static class HudManagerPatch
                         __instance.KillButton?.ToggleVisible(false);
                     }
 
-                    if (Options.CurrentGameMode != CustomGameMode.Standard)
+                    if (Options.CurrentGameMode is not (CustomGameMode.Standard or CustomGameMode.SimonSays))
                         __instance.ReportButton.Hide();
 
                     __instance.ImpostorVentButton?.ToggleVisible((player.CanUseImpostorVentButton() || player.inVent && player.GetRoleTypes() != RoleTypes.Engineer) && GameStates.IsInTask);
