@@ -23,7 +23,7 @@ public static class SimonSays
     private static (object data, string display) ExtraEventData;
     private static bool IsFakeEvent;
     private static string InstructionText;
-    private static HashSet<byte> DonePlayers;
+    private static HashSet<byte> DonePlayers = [];
     private static RoleTypes CurrentBasis;
     private static int CurrentTimeLimit;
     private static int CurrentTimeLeft;
@@ -217,6 +217,12 @@ public static class SimonSays
                 break;
             }
         }
+    }
+
+    public static void OnEmergencyMeetingCall(PlayerControl player)
+    {
+        if (GetCurrentEvent() == EventType.CallEmergencyMeeting)
+            DonePlayers.Add(player.PlayerId);
     }
 
     public static void GameStartNonHost()
@@ -604,7 +610,7 @@ public static class SimonSays
 
     private static string GenerateInstructionStarter(string original)
     {
-        if (!IsFakeEvent || string.IsNullOrWhiteSpace(original) || original.Length < 2) return original;
+        if (!IsFakeEvent || string.IsNullOrWhiteSpace(original) || original.Length < 2) return original + " ";
 
         int changeType = IRandom.Instance.Next(5);
         if (changeType == 4) return string.Empty;
@@ -734,15 +740,8 @@ internal class SSPlayer : RoleBase
 
     public override bool CheckReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, PlayerControl killer)
     {
-        switch (SimonSays.GetCurrentEvent())
-        {
-            case SimonSays.EventType.ReportBody:
-                if (target) SimonSays.PlayerDone(reporter.PlayerId);
-                break;
-            case SimonSays.EventType.CallEmergencyMeeting:
-                if (!target) SimonSays.PlayerDone(reporter.PlayerId);
-                break;
-        }
+        if (SimonSays.GetCurrentEvent() == SimonSays.EventType.ReportBody)
+            SimonSays.PlayerDone(reporter.PlayerId);
         
         return false;
     }

@@ -1189,22 +1189,27 @@ internal static class ReportDeadBodyPatch
                     return false;
                 }
             }
-
-            if (Options.SyncButtonMode.GetBool() && !target)
+            else // button
             {
-                Logger.Info($"Max buttons: {Options.SyncedButtonCount.GetInt()}, used: {Options.UsedButtonCount}", "ReportDeadBody");
-
-                if (Options.SyncedButtonCount.GetFloat() <= Options.UsedButtonCount)
+                if (Options.CurrentGameMode == CustomGameMode.SimonSays)
+                    SimonSays.OnEmergencyMeetingCall(__instance);
+                
+                if (Options.SyncButtonMode.GetBool())
                 {
-                    Logger.Info("The ship has no more emergency meetings left", "ReportDeadBody");
-                    Notify("ShipHasNoMoreMeetingsLeft");
-                    return false;
+                    Logger.Info($"Max buttons: {Options.SyncedButtonCount.GetInt()}, used: {Options.UsedButtonCount}", "ReportDeadBody");
+
+                    if (Options.SyncedButtonCount.GetFloat() <= Options.UsedButtonCount)
+                    {
+                        Logger.Info("The ship has no more emergency meetings left", "ReportDeadBody");
+                        Notify("ShipHasNoMoreMeetingsLeft");
+                        return false;
+                    }
+
+                    Options.UsedButtonCount++;
+
+                    if (Math.Abs(Options.SyncedButtonCount.GetFloat() - Options.UsedButtonCount) < 0.5f)
+                        Logger.Info("This was the last allowed emergency meeting", "ReportDeadBody");
                 }
-
-                Options.UsedButtonCount++;
-
-                if (Math.Abs(Options.SyncedButtonCount.GetFloat() - Options.UsedButtonCount) < 0.5f)
-                    Logger.Info("This was the last allowed emergency meeting", "ReportDeadBody");
             }
         }
         catch (Exception e) { ThrowException(e); }

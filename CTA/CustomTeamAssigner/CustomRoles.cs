@@ -516,8 +516,11 @@ public enum CustomRoles
     // Snowdown
     SnowdownPlayer,
 
-    // DoomTag
+    // Doom Tag
     Tagger,
+
+    // Simon Says
+    SSPlayer,
 
     // GM
     GM,
