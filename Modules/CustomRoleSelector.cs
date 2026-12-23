@@ -42,7 +42,8 @@ internal static class CustomRoleSelector
         { CustomGameMode.Deathrace, CustomRoles.Racer },
         { CustomGameMode.Mingle, CustomRoles.MinglePlayer },
         { CustomGameMode.Snowdown, CustomRoles.SnowdownPlayer },
-        { CustomGameMode.DoomTag, CustomRoles.Tagger }
+        { CustomGameMode.DoomTag, CustomRoles.Tagger },
+        { CustomGameMode.SimonSays, CustomRoles.SSPlayer }
     };
 
     public static void SelectCustomRoles()

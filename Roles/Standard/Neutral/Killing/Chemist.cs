@@ -570,7 +570,7 @@ internal class Chemist : RoleBase
         Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         if (SortedAvailableProcesses.Count == 0) return false;
 

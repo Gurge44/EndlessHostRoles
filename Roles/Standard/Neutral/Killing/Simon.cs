@@ -143,7 +143,7 @@ public class Simon : RoleBase
         Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         OnPet(pc);
         return pc.Is(CustomRoles.Mischievous);

@@ -271,7 +271,6 @@ public static class Snowdown
             var snowballRange = Mathf.Max(0.5f, 1.5f * SnowballSize);
             Snowball touchingSnowball = Snowballs.Find(x => x.Active && x.Thrower != __instance && FastVector2.DistanceWithinRange(x.Position, pos, snowballRange));
 
-
             if (touchingSnowball != null)
             {
                 touchingSnowball.SetInactive();
@@ -470,7 +469,7 @@ internal class SnowdownPlayer : RoleBase
         return pc.IsAlive();
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         if (Snowdown.Data.TryGetValue(pc.PlayerId, out Snowdown.PlayerData data))
             data.OnSabotage(pc);

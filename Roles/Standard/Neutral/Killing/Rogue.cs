@@ -91,7 +91,7 @@ public class Rogue : RoleBase
         Main.AllPlayerSpeed[id] = GotRewards.Contains(Reward.IncreasedSpeed) ? defSpeed + 0.5f : defSpeed;
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         if (!Options.UsePets.GetBool() && GotRewards.Contains(Reward.Morph) && MorphCooldown <= 0)
         {

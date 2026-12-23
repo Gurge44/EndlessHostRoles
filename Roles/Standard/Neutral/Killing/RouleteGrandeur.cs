@@ -84,7 +84,7 @@ public class RouleteGrandeur : RoleBase
         Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         Roll(pc);
         return pc.Is(CustomRoles.Mischievous);

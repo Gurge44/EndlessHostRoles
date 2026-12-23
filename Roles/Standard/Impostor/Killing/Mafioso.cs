@@ -276,7 +276,7 @@ public class Mafioso : RoleBase
         SendRPC();
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         XP += RewardForSabotaging.GetInt();
         SendRPC();

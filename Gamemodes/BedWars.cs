@@ -1380,20 +1380,22 @@ public static class BedWars
 
                 if (onBase)
                 {
-                    BedWarsTeam team = AllBedWarsTeam.MinBy(x => Vector2.Distance(Bases[Main.CurrentMap][x].BedPosition, NetObject.Position));
+                    FastVector2.TryGetClosest(NetObject.Position, AllBedWarsTeam, x => Bases[Main.CurrentMap][x].BedPosition, out BedWarsTeam team);
                     if (Upgrades.TryGetValue(team, out HashSet<Upgrade> upgrades) && upgrades.Contains(Upgrade.Forge)) Generated++;
                 }
             }
 
-            PlayerControl[] playersInRadius = FastVector2.GetPlayersInRange(NetObject.Position, ShopAndItemGeneratorRange).ToArray();
+            bool any = false;
 
-            foreach (PlayerControl pc in playersInRadius)
+            foreach (PlayerControl pc in FastVector2.GetPlayersInRange(NetObject.Position, ShopAndItemGeneratorRange))
             {
+                any = true;
+                
                 if (Data.TryGetValue(pc.PlayerId, out PlayerData data))
                     data.Inventory.Adjust(GeneratedItem, Generated);
             }
 
-            if (playersInRadius.Length > 0)
+            if (any)
                 Generated = 0;
 
             if (oldNum != Generated) NetObject.SetCount(Generated);

@@ -109,7 +109,7 @@ public abstract class RoleBase : IComparable<RoleBase>
         pc.Notify(Translator.GetString($"NoPetActionMsg{suffix}"));
     }
 
-    public virtual bool OnSabotage(PlayerControl pc)
+    public virtual bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         return CanUseSabotage(pc);
     }

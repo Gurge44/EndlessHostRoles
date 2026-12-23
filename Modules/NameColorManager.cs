@@ -49,6 +49,7 @@ public static class NameColorManager
             case CustomGameMode.NaturalDisasters:
             case CustomGameMode.StopAndGo:
             case CustomGameMode.TheMindGame:
+            case CustomGameMode.SimonSays:
                 color = "#ffffff";
                 return true;
             case CustomGameMode.HotPotato:

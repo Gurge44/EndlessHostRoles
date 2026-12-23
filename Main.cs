@@ -941,6 +941,8 @@ public class Main : BaseUnityPlugin
                 { CustomRoles.SnowdownPlayer, "#e4fdff" },
                 // Doom Tag
                 { CustomRoles.Tagger, "#D9BAA5" },
+                // Doom Tag
+                { CustomRoles.SSPlayer, "#c4b8ff" },
                 // Hide And Seek
                 { CustomRoles.Seeker, "#ff1919" },
                 { CustomRoles.Hider, "#345eeb" },
@@ -1019,7 +1021,8 @@ public class Main : BaseUnityPlugin
             [CustomGameMode.Deathrace] = Utils.GetRoleColor(CustomRoles.Racer),
             [CustomGameMode.Mingle] = Utils.GetRoleColor(CustomRoles.MinglePlayer),
             [CustomGameMode.Snowdown] = Utils.GetRoleColor(CustomRoles.SnowdownPlayer),
-            [CustomGameMode.DoomTag] = Utils.GetRoleColor(CustomRoles.Tagger)
+            [CustomGameMode.DoomTag] = Utils.GetRoleColor(CustomRoles.Tagger),
+            [CustomGameMode.SimonSays] = Utils.GetRoleColor(CustomRoles.SSPlayer)
         };
 
 #if IL2CPP

@@ -152,7 +152,7 @@ internal static class GeneratorStatic
             Charges -= ActionCosts[Action.Kill];
         }
 
-        public override bool OnSabotage(PlayerControl pc)
+        public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
         {
             if (!pc.IsAlive()) return true;
 

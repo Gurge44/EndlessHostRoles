@@ -72,7 +72,7 @@ internal class Enderman : RoleBase
         MarkPosition(pc);
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         MarkPosition(pc);
         return pc.Is(CustomRoles.Mischievous);

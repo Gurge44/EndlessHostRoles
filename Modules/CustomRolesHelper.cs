@@ -76,7 +76,8 @@ internal static class CustomRolesHelper
                 CustomRoles.Racer or
                 CustomRoles.MinglePlayer or
                 CustomRoles.SnowdownPlayer or
-                CustomRoles.Tagger;
+                CustomRoles.Tagger or
+                CustomRoles.SSPlayer;
         }
 
         public RoleBase GetRoleClass()
@@ -445,6 +446,8 @@ internal static class CustomRolesHelper
                 CustomRoles.TMGPlayer => CustomRoles.Crewmate,
                 // Mingle
                 CustomRoles.MinglePlayer => CustomRoles.Crewmate,
+                // Simon Says
+                CustomRoles.SSPlayer => CustomRoles.Crewmate,
                 _ => role.IsImpostor() ? CustomRoles.Impostor : CustomRoles.Crewmate
             };
         }
@@ -1114,6 +1117,7 @@ internal static class CustomRolesHelper
                 CustomRoles.Stealth => !Stealth.UseLegacyVersion.GetBool(),
                 CustomRoles.Trapster => !Trapster.LegacyTrapster.GetBool(),
                 _ => role is CustomRoles.Dasher
+                             or CustomRoles.SSPlayer
                              or CustomRoles.CTFPlayer
                              or CustomRoles.BedWarsPlayer
                              or CustomRoles.Racer

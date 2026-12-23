@@ -485,7 +485,7 @@ public static class SabotageSystemTypeUpdateSystemPatch
 
             try
             {
-                if (Main.PlayerStates.TryGetValue(player.PlayerId, out PlayerState state) && !state.Role.OnSabotage(player))
+                if (Main.PlayerStates.TryGetValue(player.PlayerId, out PlayerState state) && !state.Role.OnSabotage(player, systemTypes))
                     return false;
             }
             catch (Exception e) { Utils.ThrowException(e); }

@@ -44,7 +44,8 @@ internal static class CustomSettingsUIPatches
             [CustomGameMode.Deathrace] = "Gaulois",
             [CustomGameMode.Mingle] = "InspectorIcon",
             [CustomGameMode.Snowdown] = "Snowdown",
-            [CustomGameMode.DoomTag] = "Hangman"
+            [CustomGameMode.DoomTag] = "Hangman",
+            [CustomGameMode.SimonSays] = "Warden"
         };
 
         [HarmonyPatch(nameof(GamePresetsTab.OnEnable))]

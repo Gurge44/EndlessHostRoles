@@ -110,7 +110,7 @@ internal class Sprayer : RoleBase
         if (UsePhantomBasis.GetBool() && UsePhantomBasisForNKs.GetBool()) AURoleOptions.PhantomCooldown = CD.GetInt();
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         PlaceTrap();
         return pc.Is(CustomRoles.Mischievous);

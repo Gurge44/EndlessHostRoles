@@ -117,7 +117,7 @@ internal class Mycologist : RoleBase
         if (SpreadAction.GetValue() == 2) SpreadSpores();
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         if (SpreadAction.GetValue() == 1) SpreadSpores();
         return pc.Is(CustomRoles.Mischievous);

@@ -90,7 +90,7 @@ public class Evolver : RoleBase
         EnsureStatLimits();
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         Stats.SabotageUseLimit--;
         EnsureStatLimits();

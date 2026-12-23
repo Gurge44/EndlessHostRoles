@@ -1028,6 +1028,9 @@ internal static class StartGameHostPatch
                 case CustomGameMode.DoomTag:
                     GameEndChecker.SetPredicateToDoomTag();
                     break;
+                case CustomGameMode.SimonSays:
+                    GameEndChecker.SetPredicateToSimonSays();
+                    break;
             }
 
             // Add players with unclassified roles to the list of players who require ResetCam.

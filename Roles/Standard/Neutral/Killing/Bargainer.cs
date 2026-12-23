@@ -257,7 +257,7 @@ internal class Bargainer : RoleBase
         }
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         if (InShop)
         {

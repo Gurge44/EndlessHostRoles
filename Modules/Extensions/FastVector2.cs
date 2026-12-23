@@ -141,6 +141,39 @@ public static class FastVector2
     }
     
     /// <summary>
+    /// Finds the closest position to origin.
+    /// Returns true if one was found.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool TryGetClosest<T>(
+        in Vector2 origin,
+        IEnumerable<T> items,
+        Func<T, Vector2> selector,
+        out T closest)
+    {
+        float minSq = float.MaxValue;
+        bool found = false;
+        closest = default(T);
+
+        foreach (T i in items)
+        {
+            Vector2 p = selector(i);
+            float dx = p.x - origin.x;
+            float dy = p.y - origin.y;
+            float sq = dx * dx + dy * dy;
+
+            if (sq < minSq)
+            {
+                minSq = sq;
+                closest = i;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+    
+    /// <summary>
     /// Finds the closest living player to origin.
     /// Returns true if one was found.
     /// </summary>

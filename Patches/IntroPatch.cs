@@ -339,6 +339,16 @@ internal static class SetUpRoleTextPatch
                 __instance.RoleBlurbText.text = GetString("TaggerInfo");
                 break;
             }
+            case CustomGameMode.SimonSays:
+            {
+                Color color = Utils.GetRoleColor(CustomRoles.SSPlayer);
+                __instance.YouAreText.transform.gameObject.SetActive(false);
+                __instance.RoleText.text = GetString("SSPlayer");
+                __instance.RoleText.color = color;
+                __instance.RoleBlurbText.color = color;
+                __instance.RoleBlurbText.text = GetString("SSPlayerInfo");
+                break;
+            }
             default:
             {
                 CustomRoles role = lp.GetCustomRole();
@@ -1072,6 +1082,15 @@ internal static class BeginCrewmatePatch
                 __instance.ImpostorText.text = GetString("TaggerInfo");
                 break;
             }
+            case CustomGameMode.SimonSays:
+            {
+                __instance.TeamTitle.text = GetString("SSPlayer");
+                __instance.TeamTitle.color = __instance.BackgroundBar.material.color = Utils.GetRoleColor(CustomRoles.SSPlayer);
+                PlayerControl.LocalPlayer.Data.Role.IntroSound = GetIntroSound(RoleTypes.Impostor);
+                __instance.ImpostorText.gameObject.SetActive(true);
+                __instance.ImpostorText.text = GetString("SSPlayerInfo");
+                break;
+            }
         }
 
         if (Options.IntegrateNaturalDisasters.GetBool() && Options.CurrentGameMode is not CustomGameMode.NaturalDisasters and not CustomGameMode.Standard)
@@ -1450,6 +1469,9 @@ internal static class IntroCutsceneDestroyPatch
                 case CustomGameMode.DoomTag:
                     DoomTag.OnGameStart();
                     break;
+                case CustomGameMode.SimonSays:
+                    Main.Instance.StartCoroutine(SimonSays.GameStart());
+                    break;
             }
 
             if (AFKDetector.ActivateOnStart.GetBool()) LateTask.New(() => aapc.Do(AFKDetector.RecordPosition), 1f, log: false);
@@ -1478,6 +1500,9 @@ internal static class IntroCutsceneDestroyPatch
                     break;
                 case CustomGameMode.RoomRush:
                     RoomRush.GameStartDateTime = DateTime.Now;
+                    break;
+                case CustomGameMode.SimonSays:
+                    SimonSays.GameStartNonHost();
                     break;
             }
         }

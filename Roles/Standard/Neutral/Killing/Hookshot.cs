@@ -96,7 +96,7 @@ internal class Hookshot : RoleBase
         ExecuteAction();
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         ExecuteAction();
         return pc.Is(CustomRoles.Mischievous);

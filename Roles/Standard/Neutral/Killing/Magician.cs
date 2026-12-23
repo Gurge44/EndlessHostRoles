@@ -157,7 +157,7 @@ public class Magician : RoleBase
         UseCard(pc);
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         UseCard(pc);
         return pc.Is(CustomRoles.Mischievous);

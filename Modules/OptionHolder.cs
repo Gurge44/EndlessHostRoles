@@ -41,6 +41,7 @@ public enum CustomGameMode
     Mingle = 0x10,
     Snowdown = 0x11,
     DoomTag = 0x12,
+    SimonSays = 0x13,
     All = int.MaxValue
 }
 
@@ -105,7 +106,8 @@ public static class Options
         "Deathrace",
         "Mingle",
         "Snowdown",
-        "DoomTag"
+        "DoomTag",
+        "SimonSays"
     ];
 
     private static Dictionary<CustomRoles, int> roleCounts;
@@ -965,6 +967,7 @@ public static class Options
         15 => CustomGameMode.Mingle,
         16 => CustomGameMode.Snowdown,
         17 => CustomGameMode.DoomTag,
+        18 => CustomGameMode.SimonSays,
         _ => CustomGameMode.Standard
     };
 
@@ -1909,8 +1912,10 @@ public static class Options
         Mingle.SetupCustomOption();
         // Snowdown
         Snowdown.SetupCustomOption();
-        // DoomTag
+        // Doom Tag
         DoomTag.SetupCustomOption();
+        // Simon Says
+        SimonSays.SetupCustomOption();
 
         yield return null;
 
@@ -3550,6 +3555,8 @@ public static class Options
                         14 => CustomGameMode.Deathrace,
                         15 => CustomGameMode.Mingle,
                         16 => CustomGameMode.Snowdown,
+                        17 => CustomGameMode.DoomTag,
+                        18 => CustomGameMode.SimonSays,
                         _ => CustomGameMode.Standard
                     };
                     AutoGMRotationCompiled.AddRange(Enumerable.Repeat(gm, times));

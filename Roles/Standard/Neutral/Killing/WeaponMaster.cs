@@ -128,7 +128,7 @@ public class WeaponMaster : RoleBase
         SwitchMode(pc);
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         SwitchMode(pc);
         return pc.Is(CustomRoles.Mischievous);

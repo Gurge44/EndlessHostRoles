@@ -40,7 +40,7 @@ public class Obstructer : RoleBase
             base.SetKillCooldown(id);
     }
 
-    public override bool OnSabotage(PlayerControl pc)
+    public override bool OnSabotage(PlayerControl pc, SystemTypes systemTypes)
     {
         DidCauseSabotage = true;
         pc.MarkDirtySettings();
