@@ -333,6 +333,7 @@ public static class SimonSays
                 {
                     InstructionText = string.Format(Translator.GetString($"SimonSays.Instruction.{CurrentEvent}"), instructionStarter, ExtraEventData.display);
                     CurrentCooldown = MovingInstructionCooldown.GetInt();
+                    DonePlayers = [];
                     Utils.NotifyRoles();
 
                     for (int i = CurrentCooldown; i > 0; i--)
@@ -490,12 +491,11 @@ public static class SimonSays
                 default:
                 {
                     InstructionText = string.Format(Translator.GetString($"SimonSays.Instruction.{CurrentEvent}"), instructionStarter, ExtraEventData.display);
+                    DonePlayers = [];
                     Utils.NotifyRoles();
                     break;
                 }
             }
-            
-            DonePlayers = [];
             
             for (int i = CurrentTimeLimit; i > 0; i--)
             {
@@ -558,6 +558,17 @@ public static class SimonSays
                     CheckGameEnd = true;
                     yield break;
                 }
+
+                if (DonePlayers.Count == Main.AllAlivePlayerControlsCount)
+                {
+                    if (IsFakeEvent)
+                    {
+                        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
+                        yield break;
+                    }
+                    else
+                        break;
+                }
                     
                 CurrentTimeLeft = i - 1;
                 if (i > 1) Utils.NotifyRoles();
@@ -577,6 +588,12 @@ public static class SimonSays
             }
             else
             {
+                if (DonePlayers.Count == 0)
+                {
+                    CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
+                    yield break;
+                }
+                
                 List<PlayerControl> list = Main.CachedAlivePlayerControls();
 
                 for (var index = 0; index < list.Count; index++)
@@ -744,5 +761,10 @@ internal class SSPlayer : RoleBase
             SimonSays.PlayerDone(reporter.PlayerId);
         
         return false;
+    }
+
+    public override bool CanUseSabotage(PlayerControl pc)
+    {
+        return SimonSays.GetCurrentEvent() == SimonSays.EventType.Sabotage;
     }
 }
