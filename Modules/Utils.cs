@@ -4696,7 +4696,8 @@ public static class Utils
                     summary = $"{ColorString(Main.PlayerColors[id], name)} - {Snowdown.GetStatistics(id)}";
                     break;
                 case CustomGameMode.SimonSays:
-                    summary = $"{ColorString(Main.PlayerColors[id], name)} - {SimonSays.GetStatistics(id)}";
+                    int time4 = SimonSays.GetSurvivalTime(id);
+                    summary = $"{ColorString(Main.PlayerColors[id], name)} - <#e8cd46>{GetString("SurvivedTimePrefix")}: <#ffffff>{(time4 == 0 ? $"{GetString("SurvivedUntilTheEnd")}</color>" : $"{time4}</color>s")}</color>  ({GetVitalText(id, true)})";
                     break;
             }
 

@@ -1568,13 +1568,6 @@ internal static class TaskPanelBehaviourPatch
                         .Append("</size>");
                     break;
                 }
-            case CustomGameMode.SimonSays:
-                {
-                    FinalTextBuilder.Append("\r\n\r\n<size=80%>")
-                        .Append(SimonSays.GetTaskBarText())
-                        .Append("</size>");
-                    break;
-                }
         }
 
         panel.SetTaskText(FinalTextBuilder.ToString());

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using AmongUs.GameOptions;
 using EHR.Roles;
@@ -30,7 +29,7 @@ public static class SimonSays
     private static int CurrentTimeLeft;
     private static int CurrentCooldown;
     private static bool CheckGameEnd;
-    private static readonly Stopwatch Stopwatch = new();
+    private static DateTime GameStartDateTime = DateTime.MinValue;
     private static readonly StringBuilder Suffix = new();
     
     public static void SetupCustomOption()
@@ -101,10 +100,17 @@ public static class SimonSays
 
     public static string GetSuffix(PlayerControl player)
     {
-        if (!Stopwatch.IsRunning) return string.Empty;
+        if (GameStartDateTime == DateTime.MinValue) return string.Empty;
 
         Suffix.Clear();
         Suffix.Append("<#ffffff>");
+        Suffix.Append("<size=70%>");
+        Suffix.Append(Main.AllAlivePlayerControlsCount);
+        Suffix.Append('/');
+        Suffix.Append(Main.AllPlayerControlsCount);
+        Suffix.Append(' ');
+        Suffix.Append(Translator.GetString("Alive").ToLower());
+        Suffix.AppendLine("</size>");
         Suffix.AppendLine(InstructionText);
 
         if (CurrentCooldown != 0)
@@ -141,9 +147,15 @@ public static class SimonSays
         return Suffix.ToString();
     }
 
-    public static string GetStatistics(byte id)
+    public static int GetSurvivalTime(byte id)
     {
-        return string.Empty;
+        if (!Main.PlayerStates.TryGetValue(id, out PlayerState state) || ChatCommands.Spectators.Contains(id) || id == 0 && Main.GM.Value || state.deathReason == PlayerState.DeathReason.Disconnected) return -1;
+
+        if (!state.IsDead) return 0;
+
+        DateTime died = state.RealKiller.TimeStamp;
+        TimeSpan time = died - GameStartDateTime;
+        return (int)time.TotalSeconds;
     }
 
     public static bool CheckForGameEnd(out GameOverReason reason)
@@ -162,24 +174,19 @@ public static class SimonSays
                 Logger.Info($"Winner: {winner.GetRealName().RemoveHtmlTags()}", "Simon Says");
                 CustomWinnerHolder.WinnerIds = [winner.PlayerId];
                 Main.DoBlockNameChange = true;
-                Stopwatch.Reset();
+                GameStartDateTime = DateTime.MinValue;
                 return true;
             }
             case 0:
             {
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
                 Logger.Warn("No players alive. Force ending the game", "Simon Says");
-                Stopwatch.Reset();
+                GameStartDateTime = DateTime.MinValue;
                 return true;
             }
         }
         
         return false;
-    }
-    
-    public static string GetTaskBarText()
-    {
-        return string.Empty;
     }
 
     public static void OnCheckMurder(PlayerControl killer, PlayerControl target)
@@ -214,7 +221,7 @@ public static class SimonSays
 
     public static void GameStartNonHost()
     {
-        LateTask.New(() => Stopwatch.Restart(), 8f);
+        LateTask.New(() => GameStartDateTime = DateTime.Now, 8f);
     }
 
     public static IEnumerator GameStart()
@@ -227,7 +234,7 @@ public static class SimonSays
         
         yield return new WaitForSecondsRealtime(8f);
         
-        Stopwatch.Restart();
+        GameStartDateTime = DateTime.Now;
         
         MapNames map = Main.CurrentMap;
 
