@@ -42,8 +42,12 @@ public static class DoorsReset
     {
         if (!ShipStatus.Instance || !ShipStatus.Instance.Systems.TryGetValue(SystemTypes.Doors, out ISystemType system)) return;
 
-        AutoDoorsSystemType autoDoorsSystemType = MapRoomDoorsUpdatePatch.AutoDoorsSystemType;
-        bool autoOpenDoors = autoDoorsSystemType != null;
+#if IL2CPP
+        AutoDoorsSystemType autoDoorsSystemType = system.CastFast<AutoDoorsSystemType>();
+#else
+        AutoDoorsSystemType autoDoorsSystemType = system as AutoDoorsSystemType;
+#endif
+        bool autoOpenDoors = Main.CurrentMap is MapNames.Skeld or MapNames.Dleks;
 
         for (var index = 0; index < ShipStatus.Instance.AllDoors.Length; index++)
         {
@@ -56,11 +60,15 @@ public static class DoorsReset
                 _ => IRandom.Instance.Next(2) > 0
             };
             SetDoorOpenState(door, open);
-            if (autoOpenDoors) autoDoorsSystemType.dirtyBits |= (uint)(1 << index);
+            if (autoOpenDoors) autoDoorsSystemType!.dirtyBits |= (uint)(1 << index);
         }
 
         if (autoOpenDoors) return;
-        MapRoomDoorsUpdatePatch.DoorsSystemType?.IsDirty = true;
+#if IL2CPP
+        system.CastFast<DoorsSystemType>()?.IsDirty = true;
+#else
+        (system as DoorsSystemType)?.IsDirty = true;
+#endif
     }
 
     /// <summary>Sets the open/close status of the door. Do nothing for doors that cannot be closed by sabotage</summary>

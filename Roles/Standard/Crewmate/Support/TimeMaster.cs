@@ -159,14 +159,19 @@ internal class TimeMaster : RoleBase
             for (long i = now - 1; i >= now - length; i--)
             {
                 if (!BackTrack.TryGetValue(i, out Dictionary<byte, Vector2> track)) continue;
+                
+                CustomRpcSender sender = CustomRpcSender.Create("Time Master Rewind TP", SendOption.Reliable);
+                bool hasValue = false;
 
                 foreach ((byte playerId, Vector2 pos) in track)
                 {
                     PlayerControl player = playerId.GetPlayer();
                     if (!player || !player.IsAlive()) continue;
 
-                    player.TP(pos);
+                    hasValue |= sender.TP(player, pos);
                 }
+                
+                sender.SendMessage(dispose: !hasValue);
 
                 yield return new WaitForSecondsRealtime(delay);
             }

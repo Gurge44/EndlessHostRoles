@@ -1687,6 +1687,7 @@ internal static class CustomSettingsUIPatches
 
             if (!OptionItem.BehaviourNameToItem.TryGetValue(__instance.name, out OptionItem item)) return true;
             
+            __instance.oldValue = __instance.Value;
             __instance.TitleText.SetText(item.GetName());
             __instance.ValueText.SetText(GetValueString(__instance, __instance.Value, item));
             __instance.AdjustButtonsActiveState();

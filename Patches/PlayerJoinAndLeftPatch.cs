@@ -576,6 +576,9 @@ internal static class OnPlayerLeftPatch
                     case CustomGameMode.BedWars:
                         BedWars.OnDisconnect(data.Character);
                         break;
+                    case CustomGameMode.SimonSays:
+                        SimonSays.OnDisconnect(data.Character);
+                        break;
                 }
 
                 if (data.Character.Is(CustomRoles.Lovers) && data.Character.IsAlive())

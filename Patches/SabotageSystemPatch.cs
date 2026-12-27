@@ -426,7 +426,9 @@ public static class SabotageSystemTypeUpdateSystemPatch
             newReader.Recycle();
         }
 
-        if (!SubmergedCompatibility.IsSubmerged() && Options.EnableCustomSabotages.GetBool() && Options.EnableGrabOxygenMaskCustomSabotage.GetBool() && systemTypes == SystemTypes.Comms)
+        bool standard = Options.CurrentGameMode == CustomGameMode.Standard;
+
+        if (standard && !SubmergedCompatibility.IsSubmerged() && Options.EnableCustomSabotages.GetBool() && Options.EnableGrabOxygenMaskCustomSabotage.GetBool() && systemTypes == SystemTypes.Comms)
         {
             if (!SabotageDoubleTrigger.WaitingForDoubleTrigger)
             {
@@ -446,42 +448,45 @@ public static class SabotageSystemTypeUpdateSystemPatch
         
         if (allowed)
         {
-            var pcs = Main.CachedAlivePlayerControls();
-
-            for (var index = 0; index < pcs.Count; index++)
+            if (standard)
             {
-                PlayerControl pc = pcs[index];
+                var pcs = Main.CachedAlivePlayerControls();
+
+                for (var index = 0; index < pcs.Count; index++)
+                {
+                    PlayerControl pc = pcs[index];
+
+                    try
+                    {
+                        switch (pc.GetCustomRole())
+                        {
+                            case CustomRoles.Evader:
+                                pc.RpcMakeInvisible();
+                                break;
+                            case CustomRoles.Sensor when pc.GetAbilityUseLimit() >= 1f:
+                                pc.RpcRemoveAbilityUse();
+                                TargetArrow.Add(pc.PlayerId, player.PlayerId);
+                                Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
+                                LateTask.New(() =>
+                                {
+                                    TargetArrow.Remove(pc.PlayerId, player.PlayerId);
+                                    Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
+                                }, Sensor.ArrowDuration.GetInt(), "Sensor Arrow");
+                                break;
+                        }
+                    }
+                    catch (Exception e) { Utils.ThrowException(e); }
+                }
 
                 try
                 {
-                    switch (pc.GetCustomRole())
-                    {
-                        case CustomRoles.Evader:
-                            pc.RpcMakeInvisible();
-                            break;
-                        case CustomRoles.Sensor when pc.GetAbilityUseLimit() >= 1f:
-                            pc.RpcRemoveAbilityUse();
-                            TargetArrow.Add(pc.PlayerId, player.PlayerId);
-                            Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
-                            LateTask.New(() =>
-                            {
-                                TargetArrow.Remove(pc.PlayerId, player.PlayerId);
-                                Utils.NotifyRoles(SpecifySeer: pc, SpecifyTarget: pc);
-                            }, Sensor.ArrowDuration.GetInt(), "Sensor Arrow");
-                            break;
-                    }
+                    if (QuizMaster.On) QuizMaster.Data.NumSabotages++;
+
+                    if (Main.CurrentMap == MapNames.Skeld)
+                        LateTask.New(() => DoorsReset.SetDoors(DoorsReset.ResetMode.AllOpen), 1f, "Opening All Doors On Sabotage (Skeld)");
                 }
-                catch (Exception e) { Utils.ThrowException(e); }
+                catch { }
             }
-
-            try
-            {
-                if (QuizMaster.On) QuizMaster.Data.NumSabotages++;
-
-                if (Main.CurrentMap == MapNames.Skeld)
-                    LateTask.New(() => DoorsReset.SetDoors(DoorsReset.ResetMode.AllOpen), 1f, "Opening All Doors On Sabotage (Skeld)");
-            }
-            catch { }
 
             try
             {
@@ -496,6 +501,8 @@ public static class SabotageSystemTypeUpdateSystemPatch
 
     public static bool CheckSabotage(SabotageSystemType __instance, PlayerControl player, SystemTypes systemTypes)
     {
+        if (Options.CurrentGameMode != CustomGameMode.Standard) return Main.PlayerStates.TryGetValue(player.PlayerId, out PlayerState state) && state.Role.CanUseSabotage(player);
+        
         if (__instance.Timer > 0f || !CheckDisabledSabotage(systemTypes) || Stasis.IsTimeFrozen || TimeMaster.Rewinding || Pelican.IsEaten(player.PlayerId)) return false;
 
         if (systemTypes == SystemTypes.Electrical && Main.PlayerStates.Values.FindFirst(x => !x.IsDead && x.MainRole == CustomRoles.Battery && x.Player && x.Player.GetAbilityUseLimit() >= 1f, out var batteryState))

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using AmongUs.GameOptions;
+using EHR.Modules;
 using EHR.Roles;
 using Hazel;
 using UnityEngine;
@@ -68,7 +69,7 @@ public static class SimonSays
             .SetGameMode(gameMode)
             .SetValueFormat(OptionFormat.Seconds);
         
-        ChanceOfFakeEvent = new IntegerOptionItem(id, "SimonSays.Options.ChanceOfFakeEvent", new(0, 100, 1), 50, TabGroup.GameSettings)
+        ChanceOfFakeEvent = new IntegerOptionItem(id, "SimonSays.Options.ChanceOfFakeEvent", new(0, 100, 5), 50, TabGroup.GameSettings)
             .SetHeader(true)
             .SetColor(color)
             .SetGameMode(gameMode)
@@ -119,7 +120,7 @@ public static class SimonSays
             Suffix.AppendFormat(Translator.GetString("SimonSays.Suffix.Cooldown"), CurrentCooldown);
             Suffix.Append("</size>");
         }
-        else if (DonePlayers.Contains(player.PlayerId))
+        else if (CurrentEvent is not (EventType.DontMove or EventType.MoveAndKeepMoving) && DonePlayers.Contains(player.PlayerId))
         {
             if (IsFakeEvent)
             {
@@ -197,7 +198,7 @@ public static class SimonSays
             {
                 if (IsFakeEvent)
                 {
-                    target.Kill(killer);
+                    DonePlayers.Add(killer.PlayerId);
                     break;
                 }
 
@@ -219,6 +220,12 @@ public static class SimonSays
         }
     }
 
+    public static void OnDisconnect(PlayerControl player)
+    {
+        if (player.IsAlive() && CurrentEvent == EventType.KillPersonInSameRoom)
+            DonePlayers.Add(((Dictionary<byte, byte>)ExtraEventData.data)[player.PlayerId]);
+    }
+
     public static void OnEmergencyMeetingCall(PlayerControl player)
     {
         if (GetCurrentEvent() == EventType.CallEmergencyMeeting)
@@ -232,6 +239,7 @@ public static class SimonSays
 
     public static IEnumerator GameStart()
     {
+        GameStartDateTime = DateTime.MinValue;
         CurrentEvent = EventType.DontMove;
         CurrentBasis = RoleTypes.Crewmate;
         CurrentTimeLimit = StartingTimeLimit.GetInt();
@@ -269,6 +277,8 @@ public static class SimonSays
         while (!ShouldStop())
         {
             List<EventType> events = AllEventType.ToList();
+
+            events.Remove(CurrentEvent);
 
             if (Main.LIMap)
                 events.Remove(EventType.Sabotage);
@@ -311,6 +321,8 @@ public static class SimonSays
                         CurrentBasis = RoleTypes.Shapeshifter;
                     }
                     
+                    DoorsReset.SetDoors(DoorsReset.ResetMode.AllClosed);
+                    
                     HashSet<SystemTypes> rooms = availableRooms.ToHashSet();
                     Dictionary<byte, byte> pairs = [];
                     
@@ -332,6 +344,7 @@ public static class SimonSays
                 case EventType.MoveAndKeepMoving:
                 {
                     InstructionText = string.Format(Translator.GetString($"SimonSays.Instruction.{CurrentEvent}"), instructionStarter, ExtraEventData.display);
+                    if (string.IsNullOrEmpty(instructionStarter)) InstructionText = char.ToUpper(InstructionText[0]) + InstructionText[1..];
                     CurrentCooldown = MovingInstructionCooldown.GetInt();
                     DonePlayers = [];
                     Utils.NotifyRoles();
@@ -491,6 +504,7 @@ public static class SimonSays
                 default:
                 {
                     InstructionText = string.Format(Translator.GetString($"SimonSays.Instruction.{CurrentEvent}"), instructionStarter, ExtraEventData.display);
+                    if (string.IsNullOrEmpty(instructionStarter)) InstructionText = char.ToUpper(InstructionText[0]) + InstructionText[1..];
                     DonePlayers = [];
                     Utils.NotifyRoles();
                     break;
@@ -559,19 +573,26 @@ public static class SimonSays
                     yield break;
                 }
 
-                if (DonePlayers.Count == Main.AllAlivePlayerControlsCount)
+                if (CurrentEvent is not (EventType.DontMove or EventType.MoveAndKeepMoving) && DonePlayers.Count == Main.AllAlivePlayerControlsCount)
                 {
                     if (IsFakeEvent)
                     {
                         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
                         yield break;
                     }
-                    else
-                        break;
+
+                    break;
                 }
-                    
+
                 CurrentTimeLeft = i - 1;
-                if (i > 1) Utils.NotifyRoles();
+                
+                if (i > 1)
+                {
+                    if (CurrentTimeLeft % 10 == 0 && CurrentEvent == EventType.KillPersonInSameRoom && Main.CurrentMap is MapNames.Skeld or MapNames.Dleks)
+                        DoorsReset.SetDoors(DoorsReset.ResetMode.AllClosed);
+                    
+                    Utils.NotifyRoles();
+                }
             }
 
             bool death = CurrentEvent == EventType.KillPersonInSameRoom;
@@ -614,6 +635,9 @@ public static class SimonSays
                 int minTime = MinTime.GetInt();
                 if (CurrentTimeLimit < minTime) CurrentTimeLimit = minTime;
             }
+            
+            if (CurrentEvent == EventType.KillPersonInSameRoom)
+                DoorsReset.SetDoors(DoorsReset.ResetMode.AllOpen);
 
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
