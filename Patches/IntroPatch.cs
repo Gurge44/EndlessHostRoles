@@ -1122,6 +1122,16 @@ internal static class BeginCrewmatePatch
     }
 }
 
+[HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CreatePlayer))]
+static class IntroCutsceneCreatePlayerPatch
+{
+    public static void Postfix(ref PoolablePlayer __result)
+    {
+        if (CustomRoleSelector.RoleResult.ContainsValue(CustomRoles.DoubleAgent))
+            __result.ToggleName(false);
+    }
+}
+
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.BeginImpostor))]
 internal static class BeginImpostorPatch
 {
