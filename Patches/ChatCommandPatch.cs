@@ -244,6 +244,8 @@ internal static class ChatCommands
             new("Reroll", "", Command.UsageLevels.Everyone, Command.UsageTimes.InMeeting, RerollCommand, true, true),
             new("Pet", "", Command.UsageLevels.Everyone, Command.UsageTimes.InGame, PetCommand, true, false),
             new("TempBan", "{id} {duration} [reason]", Command.UsageLevels.HostOrModerator, Command.UsageTimes.Always, TempBanCommand, true, false, [GetString("CommandArgs.TempBan.Id"), GetString("CommandArgs.TempBan.Duration"), GetString("CommandArgs.TempBan.Reason")]),
+            new("Enable", "{role}", Command.UsageLevels.HostOrAdmin, Command.UsageTimes.InLobby, EnableRoleCommand, true, false, [GetString("CommandArgs.Enable.Role")]),
+            new("Disable", "{role}", Command.UsageLevels.HostOrAdmin, Command.UsageTimes.InLobby, DisableRoleCommand, true, false, [GetString("CommandArgs.Disable.Role")]),
             
             new("ConfirmAuth", "{uuid}", Command.UsageLevels.Everyone, Command.UsageTimes.Always, ConfirmAuthCommand, true, false, [GetString("CommandArgs.ConfirmAuth.UUID")]),
 
@@ -3052,6 +3054,34 @@ internal static class ChatCommands
             Utils.SendMessage(GetString("NoInfoExists"), importance: MessageImportance.Low);
         else
             Utils.SendMessage("<b><u>Winners:</b></u>\n" + string.Join(", ", Main.WinnerNameList));
+    }
+
+    private static void EnableRoleCommand(PlayerControl player, string text, string[] args)
+    {
+        string subArgs = args.Length < 2 ? "" : args[1];
+        foreach (var option in Options.CustomRoleSpawnChances)
+        {
+            var roleName = GetString(option.Key.ToString()).ToLower().Trim().TrimStart('*').Replace(" ", string.Empty);
+            if (subArgs.ToLower().Trim().TrimStart('*').Replace(" ", string.Empty) == roleName)
+            {
+                option.Value.SetValue(1);
+                Utils.SendMessage($"Enabled role: {Utils.ColorString(Utils.GetRoleColor(option.Key), GetString(option.Key.ToString()))}");
+            }
+        }
+    }
+
+    private static void DisableRoleCommand(PlayerControl player, string text, string[] args)
+    {
+        string subArgs = args.Length < 2 ? "" : args[1];
+        foreach (var option in Options.CustomRoleSpawnChances)
+        {
+            var roleName = GetString(option.Key.ToString()).ToLower().Trim().TrimStart('*').Replace(" ", string.Empty);
+            if (subArgs.ToLower().Trim().TrimStart('*').Replace(" ", string.Empty) == roleName)
+            {
+                option.Value.SetValue(0);
+                Utils.SendMessage($"Disabled role: {Utils.ColorString(Utils.GetRoleColor(option.Key), GetString(option.Key.ToString()))}");
+            }
+        }
     }
 
     private static void ChangeSettingCommand(PlayerControl player, string text, string[] args)
