@@ -137,7 +137,7 @@ public static class BanManager
         string friendCode = player.FriendCode.Replace(':', '#');
         string hashedPuid = player.GetHashedPuid();
 
-        if (!CheckBanList(friendCode, hashedPuid) && !TempBanWhiteList.Contains(hashedPuid))
+        if (!CheckBanList(friendCode, hashedPuid, out _) && !TempBanWhiteList.Contains(hashedPuid))
         {
             if (!string.IsNullOrWhiteSpace(hashedPuid))
             {
@@ -227,9 +227,9 @@ public static class BanManager
                 return;
             }
 
-            if (CheckBanList(friendcode, player.GetHashedPuid()))
+            if (CheckBanList(friendcode, player.GetHashedPuid(), out bool tempBan))
             {
-                AmongUsClient.Instance.KickPlayer(player.Id, true);
+                AmongUsClient.Instance.KickPlayer(player.Id, !tempBan);
                 Logger.SendInGame(string.Format(GetString("Message.BanedByBanList"), player.PlayerName), Color.yellow);
                 Logger.Info($"{player.PlayerName} is banned because he has been banned in the past.", "BAN");
                 return;
@@ -244,8 +244,9 @@ public static class BanManager
         }
     }
 
-    public static bool CheckBanList(string code, string hashedpuid = "")
+    public static bool CheckBanList(string code, string hashedpuid, out bool tempBan)
     {
+        tempBan = false;
         code = code.Replace(':', '#');
 
         var onlyCheckPuid = false;
@@ -278,6 +279,7 @@ public static class BanManager
                     {
                         if (line.Contains('<')) // has duration data
                         {
+                            tempBan = true;
                             string[] data = line.Split('<')[^1].Split(';');
 
                             if (long.TryParse(data[0], out long duration) && long.TryParse(data[^1], out long startTime))
@@ -320,7 +322,7 @@ internal class BanMenuSelectPatch
         ClientData recentClient = AmongUsClient.Instance.GetRecentClient(clientId);
         if (recentClient == null) return;
 
-        if (!BanManager.CheckBanList(recentClient.FriendCode, recentClient.GetHashedPuid()))
+        if (!BanManager.CheckBanList(recentClient.FriendCode, recentClient.GetHashedPuid(), out _))
             __instance.BanButton.GetComponent<ButtonRolloverHandler>().SetEnabledColors();
     }
 }

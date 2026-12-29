@@ -243,7 +243,7 @@ internal static class ChatCommands
             new("Exo", "", Command.UsageLevels.Everyone, Command.UsageTimes.InMeeting, ExoCommand, true, true),
             new("Reroll", "", Command.UsageLevels.Everyone, Command.UsageTimes.InMeeting, RerollCommand, true, true),
             new("Pet", "", Command.UsageLevels.Everyone, Command.UsageTimes.InGame, PetCommand, true, false),
-            new("TempBan", "{id} {duration} [reason]", Command.UsageLevels.HostOrModerator, Command.UsageTimes.Always, TempBanCommand, true, false, [GetString("CommandArgs.TempBan.Id"), GetString("CommandArgs.TempBan.Duration"), GetString("CommandArgs.TempBan.Reason")]),
+            new("TempBan", "{id} {banduration} [reason]", Command.UsageLevels.HostOrModerator, Command.UsageTimes.Always, TempBanCommand, true, false, [GetString("CommandArgs.TempBan.Id"), GetString("CommandArgs.TempBan.Duration"), GetString("CommandArgs.TempBan.Reason")]),
             
             new("ConfirmAuth", "{uuid}", Command.UsageLevels.Everyone, Command.UsageTimes.Always, ConfirmAuthCommand, true, false, [GetString("CommandArgs.ConfirmAuth.UUID")]),
 

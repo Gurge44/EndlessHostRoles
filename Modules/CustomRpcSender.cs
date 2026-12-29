@@ -619,10 +619,14 @@ public static class CustomRpcSenderExtensions
     {
         public bool RpcSetRole(PlayerControl player, RoleTypes role, int targetClientId = -1, bool noRpcForSelf = true, bool changeRoleMap = false)
         {
-            if (AmongUsClient.Instance.ClientId == targetClientId && noRpcForSelf)
+            if (noRpcForSelf)
             {
-                player.SetRole(role);
-                return false;
+                bool forSelf = AmongUsClient.Instance.ClientId == targetClientId;
+                
+                if (forSelf || targetClientId == -1)
+                    player.SetRole(role);
+
+                if (forSelf) return false;
             }
 
             sender.AutoStartRpc(player.NetId, RpcCalls.SetRole, targetClientId)

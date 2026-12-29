@@ -39,7 +39,7 @@ internal static class EmergencyMinigamePatch
 {
     public static void Postfix(EmergencyMinigame __instance)
     {
-        if (Options.DisableMeeting.GetBool() || Options.CurrentGameMode != CustomGameMode.Standard)
+        if (Options.DisableMeeting.GetBool() || Options.CurrentGameMode is not (CustomGameMode.Standard or CustomGameMode.SimonSays))
             __instance.Close();
     }
 }

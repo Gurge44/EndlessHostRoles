@@ -226,15 +226,21 @@ public static class SimonSays
             DonePlayers.Add(((Dictionary<byte, byte>)ExtraEventData.data)[player.PlayerId]);
     }
 
-    public static void OnEmergencyMeetingCall(PlayerControl player)
+    public static void OnMeetingCall(PlayerControl player, bool emergency)
     {
-        if (GetCurrentEvent() == EventType.CallEmergencyMeeting)
+        if (CurrentEvent == (emergency ? EventType.CallEmergencyMeeting : EventType.ReportBody))
             DonePlayers.Add(player.PlayerId);
     }
 
     public static void GameStartNonHost()
     {
+        CurrentEvent = EventType.DontMove;
         LateTask.New(() => GameStartDateTime = DateTime.Now, 8f);
+    }
+
+    public static void ReceiveRPC(MessageReader reader)
+    {
+        CurrentEvent = (EventType)reader.ReadPackedInt32();
     }
 
     public static IEnumerator GameStart()
@@ -296,6 +302,7 @@ public static class SimonSays
                 events.Remove(EventType.ReportBody);
 
             CurrentEvent = events.SelectMany(x => Enumerable.Repeat(x, EventChances[x].GetInt() / 5)).RandomElement();
+            Utils.SendRPC(CustomRPC.SimonSaysSync, (int)CurrentEvent);
             IsFakeEvent = IRandom.Instance.Next(100) < ChanceOfFakeEvent.GetInt();
             ExtraEventData = (null, string.Empty);
             CurrentTimeLeft = CurrentTimeLimit;
@@ -775,14 +782,6 @@ internal class SSPlayer : RoleBase
     {
         if (SimonSays.GetCurrentEvent() == SimonSays.EventType.Sabotage && (SystemTypes)SimonSays.GetCurrentEventData() == systemTypes)
             SimonSays.PlayerDone(pc.PlayerId);
-        
-        return false;
-    }
-
-    public override bool CheckReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, PlayerControl killer)
-    {
-        if (SimonSays.GetCurrentEvent() == SimonSays.EventType.ReportBody)
-            SimonSays.PlayerDone(reporter.PlayerId);
         
         return false;
     }

@@ -183,6 +183,7 @@ public enum CustomRPC
     BedWarsSync,
     DeathraceSync,
     DoomTagSync,
+    SimonSaysSync,
     
     PerfectCommsSync
 
@@ -1283,6 +1284,11 @@ internal static class RPCHandlerPatch
                 case CustomRPC.DoomTagSync:
                 {
                     DoomTag.ReceiveRPC(reader);
+                    break;
+                }
+                case CustomRPC.SimonSaysSync:
+                {
+                    SimonSays.ReceiveRPC(reader);
                     break;
                 }
                 case CustomRPC.InspectorCommand:

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using AmongUs.Data;
 using HarmonyLib;
 using InnerNet;
@@ -17,6 +18,7 @@ public static class TextBoxPatch
 
     public static bool IsInvalidCommand;
 
+    private static Regex BanDurationRegex = new(@"^(\d+[yowdhms])+$", RegexOptions.Compiled);
 
     [HarmonyPatch(typeof(TextBoxTMP), nameof(TextBoxTMP.IsCharAllowed))]
     [HarmonyPrefix]
@@ -223,6 +225,7 @@ public static class TextBoxPatch
                     bool IsInvalidArg() =>
                         arg != argName && argName switch
                         {
+                            "{banduration}" => !BanDurationRegex.IsMatch(arg),
                             "{uuid}" => arg.Length > 16,
                             "{id}" or "{id1}" or "{id2}" => !byte.TryParse(arg, out byte id) || Main.EnumeratePlayerControls().All(x => x.PlayerId != id),
                             "{ids}" => arg.Split(',').Any(x => !byte.TryParse(x, out _)),
@@ -239,6 +242,7 @@ public static class TextBoxPatch
                     bool IsValidArg() =>
                         argName switch
                         {
+                            "{banduration}" => BanDurationRegex.IsMatch(arg),
                             "{sourcepreset}" or "{targetpreset}" => int.TryParse(arg, out int preset) && preset is >= 1 and <= 10,
                             "{id}" or "{id1}" or "{id2}" => byte.TryParse(arg, out byte id) && Main.EnumeratePlayerControls().Any(x => x.PlayerId == id),
                             "{ids}" => arg.Split(',').All(x => byte.TryParse(x, out _)),

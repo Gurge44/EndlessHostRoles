@@ -1456,7 +1456,7 @@ public static class Utils
         }
     }
 
-    public static void ShowLastRoles(byte playerId = byte.MaxValue)
+    public static void ShowLastRoles(byte playerId = byte.MaxValue, MessageImportance importance = MessageImportance.Medium)
     {
         if (AmongUsClient.Instance.IsGameStarted)
         {
@@ -1487,8 +1487,10 @@ public static class Utils
         switch (Options.CurrentGameMode)
         {
             case CustomGameMode.SoloPVP:
-                List<(int, byte)> list = [];
-                list.AddRange(cloneRoles.Select(id => (SoloPVP.GetRankFromScore(id), id)));
+                List<(int, byte)> list =
+                [
+                    .. cloneRoles.Select(id => (SoloPVP.GetRankFromScore(id), id))
+                ];
 
                 list.Sort();
 
@@ -1500,8 +1502,10 @@ public static class Utils
 
                 break;
             case CustomGameMode.FFA:
-                List<(int, byte)> list2 = [];
-                list2.AddRange(cloneRoles.Select(id => (FreeForAll.GetRankFromScore(id), id)));
+                List<(int, byte)> list2 =
+                [
+                    .. cloneRoles.Select(id => (FreeForAll.GetRankFromScore(id), id))
+                ];
 
                 list2.Sort();
 
@@ -1513,8 +1517,10 @@ public static class Utils
 
                 break;
             case CustomGameMode.StopAndGo:
-                List<(int, byte)> list3 = [];
-                list3.AddRange(cloneRoles.Select(id => (StopAndGo.GetRankFromScore(id), id)));
+                List<(int, byte)> list3 =
+                [
+                    .. cloneRoles.Select(id => (StopAndGo.GetRankFromScore(id), id))
+                ];
 
                 list3.Sort();
 
@@ -1566,15 +1572,15 @@ public static class Utils
 
         sb.Append("</size>");
 
-        SendMessage("\n", playerId, sb.ToString());
+        SendMessage("\n", playerId, sb.ToString(), importance: importance);
 
         if (Options.CurrentGameMode != CustomGameMode.Standard) return;
 
         if (EndGamePatch.RoleChangeLog != string.Empty)
-            SendMessage("\n", playerId, EndGamePatch.RoleChangeLog);
+            SendMessage("\n", playerId, EndGamePatch.RoleChangeLog, importance: importance);
     }
 
-    public static void ShowKillLog(byte playerId = byte.MaxValue)
+    public static void ShowKillLog(byte playerId = byte.MaxValue, MessageImportance importance = MessageImportance.Medium)
     {
         if (GameStates.IsInGame)
         {
@@ -1582,10 +1588,10 @@ public static class Utils
             return;
         }
 
-        if (EndGamePatch.KillLog != string.Empty) SendMessage(EndGamePatch.KillLog, playerId);
+        if (EndGamePatch.KillLog != string.Empty) SendMessage(EndGamePatch.KillLog, playerId, importance: importance);
     }
 
-    public static void ShowLastResult(byte playerId = byte.MaxValue)
+    public static void ShowLastResult(byte playerId = byte.MaxValue, MessageImportance importance = MessageImportance.Medium)
     {
         if (GameStates.IsInGame)
         {
@@ -1595,23 +1601,23 @@ public static class Utils
 
         if (Options.CurrentGameMode != CustomGameMode.Standard)
         {
-            if (Statistics.WinCountsForOutro.Length > 0) SendMessage("\n", playerId, $"<size=80%>{Statistics.WinCountsForOutro}</size>");
+            if (Statistics.WinCountsForOutro.Length > 0) SendMessage("\n", playerId, $"<size=80%>{Statistics.WinCountsForOutro}</size>", importance: importance);
             return;
         }
 
         StringBuilder sb = new();
         if (SetEverythingUpPatch.LastWinsText != string.Empty) sb.Append($"<size=90%>{GetString("LastResult")} {SetEverythingUpPatch.LastWinsText}</size>");
         if (SetEverythingUpPatch.LastWinsReason != string.Empty) sb.Append($"\n<size=90%>{GetString("LastEndReason")} {SetEverythingUpPatch.LastWinsReason}</size>");
-        if (sb.Length > 0) SendMessage("\n", playerId, sb.ToString());
+        if (sb.Length > 0) SendMessage("\n", playerId, sb.ToString(), importance: importance);
     }
 
-    public static void ShowLastAddOns(byte playerId = byte.MaxValue)
+    public static void ShowLastAddOns(byte playerId = byte.MaxValue, MessageImportance importance = MessageImportance.Medium)
     {
         if (GameStates.IsInGame) return;
         if (Options.CurrentGameMode != CustomGameMode.Standard) return;
 
         string result = Main.LastAddOns.Values.Join(delimiter: "\n");
-        SendMessage("\n", playerId, result);
+        SendMessage("\n", playerId, result, importance: importance);
     }
 
     public static string GetSubRolesText(byte id, bool disableColor = false, bool intro = false, bool summary = false)
@@ -4040,6 +4046,7 @@ public static class Utils
             CustomGameMode.HideAndSeek => true,
             CustomGameMode.StopAndGo when PlayerControl.LocalPlayer.IsAlive() => true,
             CustomGameMode.Speedrun when !Speedrun.CanKill.Contains(PlayerControl.LocalPlayer.PlayerId) && PlayerControl.LocalPlayer.IsAlive() => true,
+            CustomGameMode.SimonSays when SimonSays.GetCurrentEvent() == SimonSays.EventType.CompleteATask && PlayerControl.LocalPlayer.IsAlive() => true,
             _ => false
         };
     }
@@ -4186,7 +4193,7 @@ public static class Utils
                             CustomRpcSender sender = CustomRpcSender.Create("Bloodlust fix", SendOption.Reliable);
                             bool hasValue = false;
                             hasValue |= sender.RpcSetRole(pc, RoleTypes.Impostor, pc.OwnerId);
-                            Main.EnumerateAlivePlayerControls().DoIf(x => x.IsImpostor(), x => hasValue |= sender.RpcSetRole(x, RoleTypes.Crewmate, pc.OwnerId));
+                            Main.EnumeratePlayerControls().DoIf(x => x.IsImpostor(), x => hasValue |= sender.RpcSetRole(x, RoleTypes.Crewmate, pc.OwnerId));
                             sender.SendMessage(dispose: !hasValue);
                             LateTask.New(() => pc.SetKillCooldown(), 0.2f, log: false);
                         }
@@ -5217,11 +5224,14 @@ public static class Utils
     public static int AlivePlayersCount(CountTypes countTypes)
     {
         var count = 0;
-        foreach (var pc in Main.CachedAlivePlayerControls())
+        List<PlayerControl> pcs = Main.CachedAlivePlayerControls();
+
+        for (var index = 0; index < pcs.Count; index++)
         {
-            if (pc.Is(countTypes))
+            if (pcs[index].Is(countTypes))
                 count++;
         }
+
         return count;
     }
 

@@ -1028,6 +1028,10 @@ internal static class ReportDeadBodyPatch
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] NetworkedPlayerInfo target)
     {
         if (GameStates.IsMeeting || MeetingStarted) return false;
+        
+        if (Options.CurrentGameMode == CustomGameMode.SimonSays)
+            SimonSays.OnMeetingCall(__instance, !target);
+
         if (Options.DisableMeeting.GetBool()) return false;
         if (Options.CurrentGameMode != CustomGameMode.Standard) return false;
         if (Options.DisableReportWhenCC.GetBool() && Camouflage.IsCamouflage) return false;
@@ -1191,9 +1195,6 @@ internal static class ReportDeadBodyPatch
             }
             else // button
             {
-                if (Options.CurrentGameMode == CustomGameMode.SimonSays)
-                    SimonSays.OnEmergencyMeetingCall(__instance);
-                
                 if (Options.SyncButtonMode.GetBool())
                 {
                     Logger.Info($"Max buttons: {Options.SyncedButtonCount.GetInt()}, used: {Options.UsedButtonCount}", "ReportDeadBody");
