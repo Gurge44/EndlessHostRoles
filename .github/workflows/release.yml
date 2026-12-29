@@ -208,7 +208,6 @@ jobs:
       - name: Prepare release folders
         run: |
           mkdir -p epic
-          mkdir -p steam
           mkdir -p mono
 
       # -----------------------------
@@ -221,29 +220,17 @@ jobs:
           unzip bepinex-x64.zip -d epic
           chmod -R u+rwX,go+rX epic
 
-          curl -L https://builds.bepinex.dev/projects/bepinex_be/785/BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.785%2B6abdba4.zip -o bepinex-x86.zip
-          unzip bepinex-x86.zip -d steam
-          chmod -R u+rwX,go+rX steam
-
       - name: Copy IL2CPP EHR dll to plugins
-        run: |
-          cp artifacts/signed/il2cpp/EHR.dll epic/BepInEx/plugins/
-          cp artifacts/signed/il2cpp/EHR.dll steam/BepInEx/plugins/
+        run: cp artifacts/signed/il2cpp/EHR.dll epic/BepInEx/plugins/
 
       - name: Download modded regions DLL
-        run: |
-          curl -L https://github.com/miniduikboot/Mini.RegionInstall/releases/download/v1.2.0/Mini.RegionInstall.dll -o epic/BepInEx/plugins/Mini.RegionInstall.dll
-          cp epic/BepInEx/plugins/Mini.RegionInstall.dll steam/BepInEx/plugins/Mini.RegionInstall.dll
+        run: curl -L https://github.com/miniduikboot/Mini.RegionInstall/releases/download/v1.2.0/Mini.RegionInstall.dll -o epic/BepInEx/plugins/Mini.RegionInstall.dll
 
       - name: Copy IL2CPP packaging files
-        run: |
-          cp -rf packaging/epic/* epic/
-          cp -rf packaging/steam/* steam/
+        run: cp -rf packaging/epic/* epic/
 
       - name: Steam App ID
-        run: |
-          echo "945360" > steam/steam_appid.txt
-          echo "945360" > epic/steam_appid.txt
+        run: echo "945360" > epic/steam_appid.txt
 
       # -----------------------------
       # Mono
@@ -262,12 +249,7 @@ jobs:
       - name: Create Epic/MS Store ZIP
         run: |
           cd epic
-          zip -r "../EHR.v${{ github.event.inputs.version }}_Steam_Epic-Games_Microsoft-Store.zip" .
-
-      - name: Create Steam ZIP
-        run: |
-          cd steam
-          zip -r "../EHR.v${{ github.event.inputs.version }}_Itch.zip" .
+          zip -r "../EHR.v${{ github.event.inputs.version }}.zip" .
 
       - name: Create Mono ZIP
         run: |
@@ -300,8 +282,8 @@ jobs:
           token: ${{ secrets.CURSEFORGE_API_TOKEN }}
           project_id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           game_endpoint: among-us
-          file_path: release-artifacts/EHR.v${{ github.event.inputs.version }}_Steam_Epic-Games_Microsoft-Store.zip
-          display_name: EHR v${{ github.event.inputs.version }} (x64 - Steam/Epic/MS Store)
+          file_path: release-artifacts/EHR.v${{ github.event.inputs.version }}.zip
+          display_name: EHR v${{ github.event.inputs.version }}
           release_type: release
 
   # ---------------------------------------------------------

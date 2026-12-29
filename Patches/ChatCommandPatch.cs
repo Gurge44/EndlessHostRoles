@@ -1467,7 +1467,7 @@ internal static class ChatCommands
             return;
         }
 
-        if (LastSpectators.Contains(player.PlayerId))
+        if (LastSpectators.Contains(player.PlayerId) && !IsPlayerVIP(player.FriendCode))
         {
             Utils.SendMessage("\n", player.PlayerId, GetString("SpectateCommand.WasSpectatingLastRound"));
             return;

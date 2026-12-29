@@ -1170,7 +1170,7 @@ internal static class CustomSettingsUIPatches
             instance.advancedSettingChildren.Clear();
             float scrollPercY = instance.scrollBar.GetScrollPercY();
             float y = -1.2f;
-            int skip = role.IsAdditionRole() && !role.IsGhostRole() ? 2 : 1;
+            int skip = role.IsAdditionRole() && !role.IsGhostRole() && role != CustomRoles.Lovers ? 2 : 1;
             int index = 0;
             int num = 1;
             StringOptionItem stringOptionItem = Options.CustomRoleSpawnChances[role];

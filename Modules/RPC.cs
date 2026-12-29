@@ -1480,9 +1480,9 @@ internal static class RPC
 
     public static void SyncAllPlayerNames()
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (!AmongUsClient.Instance.AmHost || !Utils.DoRPC) return;
 
-        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SyncAllPlayerNames, SendOption.Reliable);
+        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SyncAllPlayerNames, Main.IntroDestroyed ? SendOption.None : SendOption.Reliable);
         writer.Write(Main.AllPlayerNames.Count);
 
         foreach (KeyValuePair<byte, string> name in Main.AllPlayerNames)
@@ -1498,6 +1498,12 @@ internal static class RPC
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
+        if (pc.AmOwner)
+        {
+            HudManager.Instance.ShowPopUp(msg);
+            return;
+        }
+
         MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShowPopUp, SendOption.Reliable, pc.OwnerId);
         writer.Write(msg);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
@@ -1505,9 +1511,9 @@ internal static class RPC
 
     public static void SyncAllClientRealNames()
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (!AmongUsClient.Instance.AmHost || !Utils.DoRPC) return;
 
-        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SyncAllClientRealNames, SendOption.Reliable);
+        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SyncAllClientRealNames, Main.IntroDestroyed ? SendOption.None : SendOption.Reliable);
         writer.WritePacked(Main.AllClientRealNames.Count);
 
         foreach (KeyValuePair<int, string> name in Main.AllClientRealNames)
@@ -1527,7 +1533,7 @@ internal static class RPC
         static IEnumerator VersionCheck()
         {
             yield return null;
-            while (PlayerControl.LocalPlayer == null) yield return null;
+            while (!PlayerControl.LocalPlayer) yield return null;
 
             if (AmongUsClient.Instance.AmHost)
                 Utils.SendRPC(CustomRPC.VersionCheck, Main.PluginVersion, $"{ThisAssembly.Git.Commit}({ThisAssembly.Git.Branch})", Main.ForkId);

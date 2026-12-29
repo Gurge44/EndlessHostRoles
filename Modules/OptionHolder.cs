@@ -2978,7 +2978,7 @@ public static class Options
         ImpCanGuessImp = new BooleanOptionItem(19716, "ImpCanGuessImp", true, TabGroup.TaskSettings)
             .SetParent(GuesserMode);
 
-        CovenCanGuessCoven = new BooleanOptionItem(19716, "CovenCanGuessCoven", true, TabGroup.TaskSettings)
+        CovenCanGuessCoven = new BooleanOptionItem(19717, "CovenCanGuessCoven", true, TabGroup.TaskSettings)
             .SetParent(GuesserMode);
 
         GuesserMaxKillsPerMeeting = new IntegerOptionItem(19720, "GuesserMaxKillsPerMeeting", new(1, 15, 1), 15, TabGroup.TaskSettings)
