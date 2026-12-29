@@ -27,43 +27,6 @@ public static class Zoom
                 {
                     if (Main.orthographicSize > 3.0f) ResetButtons = true;
 
-                    if (Input.touchSupported && !MapBehaviour.Instance.IsOpen)
-                    {
-                        if (Input.touchCount == 2)
-                        {
-                            Touch touch0 = Input.GetTouch(0);
-                            Touch touch1 = Input.GetTouch(1);
-
-                            Vector2 touch0PrevPos = touch0.position - touch0.deltaPosition;
-                            Vector2 touch1PrevPos = touch1.position - touch1.deltaPosition;
-
-                            float prevTouchDeltaMag = (touch0PrevPos - touch1PrevPos).magnitude;
-                            float currentTouchDeltaMag = (touch0.position - touch1.position).magnitude;
-                            float deltaMagnitudeDiff = currentTouchDeltaMag - prevTouchDeltaMag;
-
-                            switch (deltaMagnitudeDiff)
-                            {
-                                case > 0:
-                                {
-                                    if (Main.orthographicSize > 3.0f)
-                                        SetZoomSize();
-
-                                    break;
-                                }
-                                case < 0:
-                                {
-                                    if (GameStates.IsDead || GameStates.IsFreePlay || DebugModeManager.AmDebugger || GameStates.IsLobby)
-                                    {
-                                        if (Main.orthographicSize < 18.0f)
-                                            SetZoomSize(true);
-                                    }
-
-                                    break;
-                                }
-                            }
-                        }
-                    }
-
                     switch (Input.mouseScrollDelta.y)
                     {
                         case > 0:
