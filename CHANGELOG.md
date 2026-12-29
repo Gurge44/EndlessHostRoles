@@ -22,6 +22,7 @@
 - Swift Mercenary now detects kills properly
 - Fixed Lovers death consequence setting not being visible
 - VIPs can use `/spectate` in consecutive rounds
+- Removed touch zoom
 
 ### New game mode: Simon Says
 - The game will give everyone instructions with a time limit.
