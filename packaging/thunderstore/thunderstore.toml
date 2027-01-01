@@ -30,4 +30,4 @@ repository = "https://thunderstore.io"
 communities = ["among-us"]
 
 [publish.categories]
-among-us = ["host-only", "misc", "mods", "tools"]
+among-us = ["hostonly", "misc", "mods", "tools"]
