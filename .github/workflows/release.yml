@@ -333,7 +333,7 @@ jobs:
           tcli publish --package-version "${{ github.event.inputs.version }}"
 
   # ---------------------------------------------------------
-  # 6) Create GitHub Release
+  # 7) Create GitHub Release
   # ---------------------------------------------------------
   release:
     runs-on: ubuntu-latest

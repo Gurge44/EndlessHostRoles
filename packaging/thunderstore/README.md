@@ -5,7 +5,7 @@
 **Completely free • Open-Source • Host-Only • Fully customizable • 100% transparency • No accounts or logins required**
 
 <p align="center">
-&#x20; <img src="https://discordapp.com/api/guilds/1039487420757966858/widget.png?style=banner3" alt="Discord Banner"/>
+<img src="https://discordapp.com/api/guilds/1039487420757966858/widget.png?style=banner3" alt="Discord Banner"/>
 </p>
 
 # Installation
