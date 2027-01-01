@@ -286,28 +286,6 @@ internal static class RpcSetTasksPatch
         taskTypeIds = new byte[TasksList.Count];
 #endif
         for (var i = 0; i < TasksList.Count; i++) taskTypeIds[i] = TasksList[i];
-
-        #region Logging
-
-        try
-        {
-            NormalPlayerTask[] allTasks = ShortTasks.ToArray().Concat(LongTasks.ToArray()).ToArray();
-#if IL2CPP
-            Il2CppSystem.Text.StringBuilder sb = new();
-#else
-            StringBuilder sb = new();
-#endif
-
-            foreach (TaskTypes taskType in usedTaskTypes)
-                GetTaskFromTaskType(taskType)?.AppendTaskText(sb);
-
-            Logger.Info($" Changed Assigned tasks:\n{sb.Replace("\r\n", "\n")}", pc.GetRealName(), multiLine: true);
-
-            PlayerTask GetTaskFromTaskType(TaskTypes type) => allTasks.FirstOrDefault(t => t.TaskType == type);
-        }
-        catch { }
-
-        #endregion
     }
 
 #if IL2CPP

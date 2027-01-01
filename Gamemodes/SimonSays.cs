@@ -86,7 +86,7 @@ public static class SimonSays
 
     public static bool CanUseVent(PlayerControl player)
     {
-        return CurrentEvent == EventType.Vent;
+        return player.inVent || CurrentEvent == EventType.Vent;
     }
 
     public static bool CanUseKillButton(PlayerControl player)
@@ -292,7 +292,9 @@ public static class SimonSays
             if (Main.AllAlivePlayerControlsCount % 2 != 0 || Main.AllAlivePlayerControlsCount / 2 > availableRooms.Count)
                 events.Remove(EventType.KillPersonInSameRoom);
 
-            if (Main.DiedThisRound.Count == 0)
+            var deadBody = Object.FindAnyObjectByType<DeadBody>();
+
+            if (!deadBody)
             {
                 events.Remove(EventType.ShapeshiftIntoPlayer);
                 events.Remove(EventType.ReportBody);
@@ -449,8 +451,7 @@ public static class SimonSays
                         CurrentBasis = RoleTypes.Shapeshifter;
                     }
                     
-                    byte id = Main.DiedThisRound.RandomElement();
-                    ExtraEventData = (id, id.ColoredPlayerName());
+                    ExtraEventData = (deadBody.ParentId, deadBody.ParentId.ColoredPlayerName());
                     goto default;
                 }
                 case EventType.Vanish:
@@ -584,6 +585,7 @@ public static class SimonSays
                 {
                     if (IsFakeEvent)
                     {
+                        Main.PlayerStates.Values.DoIf(s => !s.IsDead, s => s.RealKiller.TimeStamp = DateTime.Now);
                         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
                         yield break;
                     }
@@ -612,12 +614,14 @@ public static class SimonSays
                     if (!pc || !pc.IsAlive()) continue;
                     pc.Suicide();
                     death = true;
+                    Main.PlayerStates[id].RealKiller.TimeStamp = DateTime.Now;
                 }
             }
             else
             {
                 if (DonePlayers.Count == 0)
                 {
+                    Main.PlayerStates.Values.DoIf(s => !s.IsDead, s => s.RealKiller.TimeStamp = DateTime.Now);
                     CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
                     yield break;
                 }
@@ -630,6 +634,7 @@ public static class SimonSays
                     if (DonePlayers.Contains(player.PlayerId)) continue;
                     player.Suicide();
                     death = true;
+                    Main.PlayerStates[player.PlayerId].RealKiller.TimeStamp = DateTime.Now;
                 }
             }
 

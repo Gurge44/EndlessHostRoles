@@ -127,8 +127,13 @@ public static class CaptureTheFlag
         {
             [CTFTeam.Blue] = (new(-13.31f, -34.56f), SystemTypes.Engine),
             [CTFTeam.Yellow] = (new(12.98f, -25.68f), SystemTypes.Comms)
-        },
+        }
     };
+
+    static CaptureTheFlag()
+    {
+        FlagBases[MapNames.Dleks] = FlagBases[MapNames.Skeld].ToDictionary(x => x.Key, x => (-x.Value.Position, x.Value.Room));
+    }
 
     public static void SetupCustomOption()
     {

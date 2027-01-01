@@ -1446,9 +1446,7 @@ internal static class ExtendedPlayerControl
 
         public bool CanUseImpostorVentButton()
         {
-            if (!Main.IntroDestroyed || !player.IsAlive() || player.Data.Role.Role == RoleTypes.GuardianAngel || Penguin.IsVictim(player)) return false;
-
-            if (player.GetRoleTypes() == RoleTypes.Engineer) return false;
+            if (!Main.IntroDestroyed || !player.IsAlive() || player.Data.Role.Role == RoleTypes.GuardianAngel || Penguin.IsVictim(player) || player.GetRoleTypes() == RoleTypes.Engineer) return false;
 
             return Options.CurrentGameMode switch
             {
