@@ -264,9 +264,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: final-zips
-          path: |
-            ./EHR*.zip
-            CHANGELOG.md
+          path: ./EHR*.zip
           if-no-files-found: error
 
   # ---------------------------------------------------------
@@ -276,6 +274,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: [package]
     steps:
+      - uses: actions/checkout@v7
+
       - name: Download packaged ZIPs
         uses: actions/download-artifact@v8
         with:
@@ -290,8 +290,47 @@ jobs:
           game_endpoint: among-us
           file_path: release-artifacts/EHR.v${{ github.event.inputs.version }}.zip
           display_name: EHR v${{ github.event.inputs.version }}
-          changelog_file: release-artifacts/CHANGELOG.md
+          changelog_file: CHANGELOG.md
           release_type: release
+
+
+  # ---------------------------------------------------------
+  # 6) Upload to Thunderstore
+  # ---------------------------------------------------------
+  publish-thunderstore:
+    runs-on: ubuntu-latest
+    needs: [package]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download packaged ZIPs
+        uses: actions/download-artifact@v8
+        with:
+          name: final-zips
+          path: release-artifacts
+
+      - name: Extract IL2CPP distribution
+        run: |
+          mkdir -p artifacts/epic
+          unzip -q "release-artifacts/EHR.v${{ github.event.inputs.version }}.zip" -d artifacts/epic
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Install Thunderstore CLI
+        run: |
+          dotnet tool install --global tcli --version 0.2.4
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Publish to Thunderstore
+        working-directory: packaging/thunderstore
+        env:
+          TCLI_AUTH_TOKEN: ${{ secrets.TCLI_AUTH_TOKEN }}
+        run: |
+          tcli publish --package-version "${{ github.event.inputs.version }}"
 
   # ---------------------------------------------------------
   # 6) Create GitHub Release

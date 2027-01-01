@@ -1,0 +1,29 @@
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "Gurge44"
+name = "EndlessHostRoles"
+versionNumber = "8.2.0"
+description = "EHR is the largest and most popular host-only mod for Among Us. With over 500 new roles and add-ons, plenty of unique game modes, and thousands of settings, the possibilities are truly endless, and your games will never get boring again!"
+websiteUrl = "https://github.com/Gurge44/EndlessHostRoles"
+containsNsfwContent = false
+
+[package.dependencies]
+
+[build]
+icon = "./icon.png"
+readme = "./README.md"
+outdir = "./build"
+
+# Copy the complete IL2CPP distribution.
+[[build.copy]]
+source = "../../artifacts/epic"
+target = ""
+
+[publish]
+repository = "https://thunderstore.io"
+communities = ["among-us"]
+
+[publish.categories]
+among-us = ["host-only", "misc", "mods", "tools"]
