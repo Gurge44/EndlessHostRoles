@@ -2,7 +2,7 @@ name: Build & Release EHR
 
 permissions:
   actions: read
-  contents: write
+  contents: read
 
 on:
   workflow_dispatch:
@@ -14,11 +14,14 @@ on:
 jobs:
   prepare-build:
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Sync translations from Crowdin
-        uses: crowdin/github-action@v2
+        uses: crowdin/github-action@v3
         with:
           upload_sources: false
           download_translations: true
@@ -32,7 +35,7 @@ jobs:
         env:
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} 
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ---------------------------------------------------------
   # 1) Build EHR - Mono + IL2CPP
@@ -42,7 +45,7 @@ jobs:
     needs: [prepare-build]
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Set mod GUID from version
         run: |
@@ -53,7 +56,7 @@ jobs:
           sed -i "s|private const string ModGuidString = \".*\";|private const string ModGuidString = \"${GUID}\";|" Modules/AmciRegistration.cs
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 6.0.x
 
@@ -70,16 +73,18 @@ jobs:
         run: dotnet build EHR.csproj -c IL2CPP --no-restore -o build/il2cpp
 
       - name: Upload Mono EHR
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ehr-mono
           path: build/mono/EHR.dll
+          if-no-files-found: error
 
       - name: Upload IL2CPP EHR
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ehr-il2cpp
           path: build/il2cpp/EHR.dll
+          if-no-files-found: error
 
   # ---------------------------------------------------------
   # 2) Build Control Panel on Windows using MSBuild
@@ -88,13 +93,13 @@ jobs:
     runs-on: windows-latest
     needs: [prepare-build]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Setup .NET 
-        uses: actions/setup-dotnet@v5
-        with: 
-          dotnet-version: 6.0.x 
-      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
 
@@ -120,10 +125,11 @@ jobs:
           mv CTA/CustomTeamAssigner/build/CustomTeamAssigner.exe build/EHR_Control-Panel_BETA.exe
 
       - name: Upload Control Panel artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: control-panel
           path: build\EHR_Control-Panel_BETA.exe
+          if-no-files-found: error
 
   # ---------------------------------------------------------
   # 3) Sign binaries using SignPath
@@ -134,19 +140,19 @@ jobs:
 
     steps:
       - name: Download Mono EHR
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ehr-mono
           path: signing/mono
 
       - name: Download IL2CPP EHR
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ehr-il2cpp
           path: signing/il2cpp
 
       - name: Download Control Panel
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: control-panel
           path: signing
@@ -161,13 +167,14 @@ jobs:
 
       - name: Upload unsigned artifact
         id: upload-unsigned-artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: signpath-input
           path: signpath-input.zip
+          if-no-files-found: error
 
       - name: Submit signing request
-        uses: signpath/github-action-submit-signing-request@v2
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: 298f5e96-d02b-40b5-88f6-32bddafcd47d
@@ -184,10 +191,11 @@ jobs:
           unzip signed/*.zip -d extracted
 
       - name: Upload signed binaries
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: signed-binaries
           path: extracted/*
+          if-no-files-found: error
 
   # ---------------------------------------------------------
   # 4) Package everything
@@ -195,12 +203,11 @@ jobs:
   package:
     runs-on: ubuntu-latest
     needs: [sign]
-
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Download signed binaries
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: signed-binaries
           path: artifacts/signed
@@ -213,7 +220,6 @@ jobs:
       # -----------------------------
       # IL2CPP
       # -----------------------------
-
       - name: Download BepInEx 6 pre-release 785
         run: |
           curl -L https://builds.bepinex.dev/projects/bepinex_be/785/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.785%2B6abdba4.zip -o bepinex-x64.zip
@@ -235,7 +241,6 @@ jobs:
       # -----------------------------
       # Mono
       # -----------------------------
-
       - name: Copy Mono packaging files
         run: cp -rf packaging/mono/* mono/
 
@@ -245,7 +250,6 @@ jobs:
       # -----------------------------
       # Create ZIPs
       # -----------------------------
-
       - name: Create Epic/MS Store ZIP
         run: |
           cd epic
@@ -257,10 +261,13 @@ jobs:
           zip -r "../EHR.v${{ github.event.inputs.version }}_Mono.zip" .
 
       - name: Upload release artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: final-zips
-          path: ./EHR*.zip
+          path: |
+            ./EHR*.zip
+            CHANGELOG.md
+          if-no-files-found: error
 
   # ---------------------------------------------------------
   # 5) Upload to CurseForge
@@ -268,10 +275,9 @@ jobs:
   publish-curseforge:
     runs-on: ubuntu-latest
     needs: [package]
-
     steps:
       - name: Download packaged ZIPs
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: final-zips
           path: release-artifacts
@@ -284,6 +290,7 @@ jobs:
           game_endpoint: among-us
           file_path: release-artifacts/EHR.v${{ github.event.inputs.version }}.zip
           display_name: EHR v${{ github.event.inputs.version }}
+          changelog_file: release-artifacts/CHANGELOG.md
           release_type: release
 
   # ---------------------------------------------------------
@@ -292,21 +299,24 @@ jobs:
   release:
     runs-on: ubuntu-latest
     needs: [package]
+    permissions:
+      actions: read
+      contents: write
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # -----------------------------
       # Download all artifacts
       # -----------------------------
       - name: Download packaged ZIPs
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: final-zips
           path: release-artifacts/zips
 
       - name: Download signed binaries
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: signed-binaries
           path: release-artifacts/signed
@@ -333,11 +343,12 @@ jobs:
             release-artifacts/signed/*.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       # -----------------------------
       # Send Mod News
       # -----------------------------
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: 3.x
 
